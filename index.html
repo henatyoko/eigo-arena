@@ -37,7 +37,7 @@ h1,h2,h3{margin:0}
 .top{display:flex;align-items:center;gap:10px;margin-bottom:6px}
 .top h2{flex:1;font-size:22px}
 .back{background:#3a3080;border:0;color:#fff;border-radius:12px;padding:8px 14px;font:inherit;font-weight:900;cursor:pointer}
-.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0}
 .tab{flex:none;background:#2a2166;border:2px solid #4a3ba8;color:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
 .tab.on{background:#ffd23f;color:#2b1a00;border-color:#ffd23f}
 .stage{display:flex;align-items:center;gap:12px;background:#2a2166;border:3px solid #4a3ba8;border-radius:18px;padding:12px;margin:10px 0;cursor:pointer;box-shadow:0 4px 0 #1a1347}
@@ -63,6 +63,8 @@ h1,h2,h3{margin:0}
 .qcard{background:#fff;color:#1d1650;border-radius:22px;padding:18px 14px;margin:10px 0;border-bottom:7px solid #cfc6ff;text-align:center}
 .qcard .sub{font-size:13px;color:#6d5cc4;margin-bottom:6px}
 .qcard .big{font-size:32px;font-weight:900;line-height:1.3;word-break:break-word}
+.round{text-align:center;font-size:14px;color:#ffd23f;margin:2px 0 -4px}.round.new{animation:rnd .9s ease-out}@keyframes rnd{0%{transform:scale(1.6);opacity:0}60%{transform:scale(1.05);opacity:1}100%{transform:scale(1)}}
+.conv{text-align:left;font-size:19px;font-weight:700;line-height:1.5}.conv .cl{display:flex;gap:8px;margin:4px 0}.conv .who{flex:none;width:28px;height:28px;border-radius:50%;background:#ede9fe;color:#6d5cc4;text-align:center;line-height:28px;font-size:15px;font-weight:900}
 .qcard .sent{font-size:23px;font-weight:900;line-height:1.55}
 .blank{display:inline-block;min-width:64px;border-bottom:4px solid #8b5cf6;color:#8b5cf6;margin:0 4px}
 .blank.fill{color:#0a8a5b;border-color:#34d399}
@@ -318,6 +320,60 @@ var SO=[
 ['この写真はいつ撮られましたか。','When was this picture taken?']
 ];
 
+/* ===== conversation (会話の決まった言い回し) =====
+   cv(テーマ, 会話('|'で行を区切る。( ) が答える所), 正解, [まちがい3つ], 解説) */
+var CVT=[{id:'greet',name:'あいさつ・お礼・おわび',icon:'👋'},{id:'invite',name:'さそう・提案する',icon:'🎈'},{id:'ask',name:'たのむ・許可をもらう',icon:'🙏'},{id:'shop',name:'買い物・レストラン',icon:'🛍️'},{id:'way',name:'道案内・電話',icon:'🧭'},{id:'react',name:'気持ち・あいづち',icon:'💬'}];
+var CV=[];
+function cv(t,d,a,w,ja){CV.push({t:t,d:d.split('|').map(function(x){return [x.charAt(0),x.slice(3)];}),a:a,w:w,ja:ja});}
+cv('greet',"A: Thank you for your help.|B: ( )","You're welcome.",["Yes, please.","Here you are.","That's right."],"どういたしまして。お礼への返事");
+cv('greet',"A: I'm sorry I'm late.|B: ( )","That's all right.",["You're welcome.","Nice to meet you.","See you later."],"だいじょうぶだよ。おわびへの返事");
+cv('greet',"A: Nice to meet you.|B: ( )","Nice to meet you, too.",["I'm fine, thank you.","You're welcome.","Of course."],"こちらこそ、はじめまして。too を付けて返す");
+cv('greet',"A: How are you?|B: ( )","I'm fine, thank you.",["I'm fifteen.","I'm from Japan.","Yes, I am."],"元気です、ありがとう。調子を聞かれたときの返事");
+cv('greet',"A: Have a nice weekend!|B: ( )","Thanks. You, too.",["Yes, I do.","No, thank you.","I'm sorry."],"ありがとう。あなたもね");
+cv('greet',"A: Excuse me. Are you Ms. Green?|B: ( )","Yes, I am.",["Yes, she is.","No, you aren't.","Yes, I do."],"Are you 〜? には I am で答える");
+cv('greet',"A: See you tomorrow.|B: ( )","Bye. See you.",["Nice to meet you.","Here you are.","You're welcome."],"じゃあね、またね。別れのあいさつ");
+cv('greet',"A: I passed the test!|B: ( )","Congratulations!",["That's too bad.","Excuse me.","I'm sorry to hear that."],"おめでとう! よいことがあった人に");
+cv('invite',"A: Let's play tennis after school.|B: ( )","Sounds good.",["You're welcome.","Here you are.","Yes, I did."],"いいね。Let's 〜. への賛成");
+cv('invite',"A: Shall we go to the movies on Sunday?|B: ( )","Yes, let's.",["Yes, I shall.","No, you don't.","Yes, you are."],"Shall we 〜?(〜しましょうか)には Yes, let's. / No, let's not.");
+cv('invite',"A: Why don't you come to my party?|B: ( )","I'd love to.",["Because I'm busy.","Yes, I don't.","It's mine."],"Why don't you 〜? は「〜しない?」というさそい。I'd love to.=ぜひ行きたい");
+cv('invite',"A: How about going shopping tomorrow?|B: ( )","That's a good idea.",["It's ten dollars.","By bus.","Yes, it is."],"How about 〜ing? は提案。That's a good idea.=いい考えだね");
+cv('invite',"A: Would you like some cake?|B: ( )","Yes, please.",["Yes, I would like.","No, I'm not.","Here you are."],"Would you like 〜?(〜はいかが?)には Yes, please. / No, thank you.");
+cv('invite',"A: Can you come to my house this Saturday?|B: ( ) I have to visit my grandmother.","I'm sorry, I can't.",["Sure, I can.","Yes, I do.","Of course."],"あとの文(祖母の家に行かなきゃ)から、ことわる返事");
+cv('invite',"A: Would you like something to drink?|B: ( )","Orange juice, please.",["It's on the table.","Yes, I'm drinking.","No, I wasn't."],"何か飲む? → オレンジジュースをお願い");
+cv('invite',"A: Let's meet at the station.|B: OK. ( )","What time shall we meet?",["How much is it?","Who is she?","Whose bag is this?"],"何時に会おうか? 待ち合わせの時間を決める");
+cv('ask',"A: Can I use your pen?|B: ( )","Sure. Here you are.",["Yes, you are.","No, thank you.","You're welcome."],"いいよ、はいどうぞ。物を渡すときは Here you are.");
+cv('ask',"A: Could you open the window?|B: ( )","All right.",["Yes, I could.","No, it isn't.","Yes, please."],"Could you 〜?(〜してくれますか)には All right. / Sure.");
+cv('ask',"A: May I come in?|B: ( )","Sure. Come in.",["Yes, you are.","No, I'm not.","Here you are."],"May I 〜?(〜してもいい?)には Sure. / Of course.");
+cv('ask',"A: Will you help me with my homework?|B: ( )","Of course.",["You're welcome.","Yes, it is.","No, I didn't."],"Will you 〜?(〜してくれる?)には Of course.=もちろん");
+cv('ask',"A: I'll carry your bag.|B: ( )","Thank you. That's very kind of you.",["You're welcome.","That's too bad.","Me, too."],"ありがとう、ご親切に。手伝ってもらうときのお礼");
+cv('ask',"A: Can I borrow this book?|B: ( ) Please give it back by Friday.","Sure, you can.",["No, you can't.","Yes, I can.","I'm sorry."],"あとの文(金曜までに返してね)から、OKの返事。Can I 〜? には you can で答える");
+cv('ask',"A: ( )|B: It's three fifteen.","What time is it now?",["How old are you?","What day is it today?","How long is it?"],"今何時? 答えが時刻なので What time");
+cv('ask',"A: Could you say that again, please?|B: ( )","Sure. I said, \"Let's go.\"",["No, I didn't.","Yes, I could.","That's right."],"もう一度言ってくれますか → いいよ、と言い直す");
+cv('shop',"A: May I help you?|B: ( )","Yes. I'm looking for a T-shirt.",["Yes, you may.","No, I'm not.","Yes, I can help you."],"お店の人の「いらっしゃいませ」。I'm looking for 〜.=〜をさがしています");
+cv('shop',"A: How much is this cap?|B: ( )","It's twenty dollars.",["It's mine.","It's red.","It's on Monday."],"How much 〜? は値段をたずねる");
+cv('shop',"A: How about this one?|B: ( ) I'll take it.","It looks nice.",["It's too expensive.","I don't like it.","Here you are."],"あとの文(これにします)から、気に入った返事");
+cv('shop',"A: Can I try it on?|B: ( )","Sure. The fitting room is over there.",["Yes, you are.","It's ten dollars.","No, thank you."],"試着していい? → どうぞ、試着室はあちらです");
+cv('shop',"A: Are you ready to order?|B: ( )","Yes. A hamburger, please.",["Yes, I'm ready to go.","Here you are.","It's delicious."],"ご注文は? → ハンバーガーをください");
+cv('shop',"A: For here or to go?|B: ( )","To go, please.",["Here you are.","Yes, I go.","I'm here."],"店内で食べる? 持ち帰る? → 持ち帰りで");
+cv('shop',"A: This shirt is too small for me.|B: ( )","Shall I show you a bigger one?",["Shall I show you a smaller one?","How much is it?","It's yours."],"小さすぎる → 大きいのをお見せしましょうか");
+cv('shop',"A: Anything else?|B: ( )","No, that's all.",["Yes, I am.","It's mine.","Here it is."],"ほかに何か? → いいえ、それで全部です");
+cv('way',"A: Excuse me. How can I get to the station?|B: ( )","Go straight and turn left at the bank.",["It's ten minutes.","Yes, you can.","I'm a student."],"駅への行き方 → まっすぐ行って銀行を左に");
+cv('way',"A: How long does it take to get to the museum?|B: ( )","About ten minutes by bus.",["It's 500 yen.","It's very big.","At ten o'clock."],"How long does it take 〜? は「どのくらい時間がかかる?」");
+cv('way',"A: Where is the post office?|B: ( ) I'm a stranger here.","I'm sorry, I don't know.",["It's over there.","Go straight.","Yes, it is."],"あとの文(このあたりは不案内)から、わからないという返事");
+cv('way',"A: Is there a convenience store near here?|B: ( )","Yes. There's one next to the park.",["Yes, it is.","No, I don't.","It's seven o'clock."],"Is there 〜? には There is 〜. で答える");
+cv('way',"A: Which bus goes to the stadium?|B: ( )","Take the No. 5 bus.",["It's very big.","Every day.","Yes, it does."],"どのバス? → 5番のバスに乗って");
+cv('way',"A: Hello. This is Ken. May I speak to Tom?|B: ( )","Sorry, he's out now.",["Yes, I'm Ken.","You're welcome.","Nice to meet you."],"電話。トムさんいますか? → 今出かけています");
+cv('way',"A: Hello. Is this Mike?|B: ( )","Yes, speaking.",["Yes, I'm this.","Yes, he is.","No, I'm here."],"電話で「はい、ぼくです」は Speaking.");
+cv('way',"A: Can I leave a message?|B: ( )","Sure. Go ahead.",["No, I'm leaving.","Yes, you are.","See you."],"伝言をお願いできますか → どうぞ");
+cv('react',"A: I have a cold.|B: ( )","That's too bad. Take care.",["That's great!","Congratulations!","You're welcome."],"かぜをひいた → それは大変。お大事に");
+cv('react',"A: I lost my wallet.|B: ( )","Oh, no! That's terrible.",["Sounds fun!","Good for you.","Nice to meet you."],"さいふをなくした → ええっ、大変だ");
+cv('react',"A: What's wrong?|B: ( )","I have a headache.",["It's sunny.","Yes, I am.","It's wrong."],"どうしたの? → 頭が痛いんだ");
+cv('react',"A: I'm going to Hawaii this summer.|B: ( )","Really? That's nice!",["That's too bad.","I'm sorry.","Excuse me."],"ハワイに行く → 本当? いいね!");
+cv('react',"A: I think English is fun.|B: ( )","I think so, too.",["Yes, I am.","I'm sorry.","No, it doesn't."],"わたしもそう思う。賛成するとき");
+cv('react',"A: I don't like cold weather.|B: ( )","Me, neither.",["Me, too.","Yes, I do.","That's right, I do."],"否定の文(〜が好きじゃない)に「わたしも」は Me, neither.");
+cv('react',"A: You look happy.|B: ( ) I got a new bike.","Yes, I am.",["No, I'm not.","Yes, I look.","Yes, you are."],"あとの文(新しい自転車を買った)から、うれしいと答える");
+cv('react',"A: What do you think about this idea?|B: ( )","I think it's great.",["Yes, I do.","It's mine.","I'm thinking."],"どう思う? には I think 〜. で意見を言う");
+
 /* ===== reading (短文読解) ===== */
 var RD=[];
 function rd(t,w,a,b,c){RD.push({t:t,w:w.split(',').map(function(x){return x.split('|');}),q:[a,b,c]});}
@@ -365,6 +421,7 @@ addVocabStages('verb','動詞','⚡');addVocabStages('noun','名詞','📦');add
 chunkEven(IRR,9).forEach(function(p,i){STAGES.push({id:'irr_'+i,grp:'irr',cat:'irr',name:'不規則動詞 '+(i+1),icon:'🧬',items:p.map(function(x){return 'i:'+x[0];})});});
 chunkEven(IRR,9).forEach(function(p,i){STAGES.push({id:'irrp_'+i,grp:'irr',cat:'irrp',name:'過去分詞 '+(i+1),icon:'🧬',items:p.map(function(x){return 'p:'+x[0];})});});
 TOP.forEach(function(t){var ids=[];G.forEach(function(x,i){if(x.t===t.id)ids.push('g:'+i);});STAGES.push({id:'g_'+t.id,grp:'gram',cat:'gram',name:t.name,icon:t.icon,items:ids,topic:t.id});});
+CVT.forEach(function(t){var ids=[];CV.forEach(function(x,i){if(x.t===t.id)ids.push('c:'+i);});STAGES.push({id:'c_'+t.id,grp:'conv',cat:'conv',name:t.name,icon:t.icon,items:ids});});
 chunkEven(SO.map(function(x,i){return 's:'+i;}),10).forEach(function(p,i){STAGES.push({id:'s_'+i,grp:'sort',cat:'sort',name:'英文ならべかえ '+(i+1),icon:'🧩',items:p});});
 var SM={};STAGES.forEach(function(s){SM[s.id]=s;});
 /* ===== 30-day plan (mixed daily menu) ===== */
@@ -376,10 +433,13 @@ var DECK=(function(){
   while(more){more=false;[0,1,4,2,3].forEach(function(k){if(i<L[k].length){out.push(L[k][i]);more=true;}});i++;}
   return out;
 })();
+var CVSEQ=(function(){var by={},out=[],more=true,i=0;CVT.forEach(function(t){by[t.id]=[];});CV.forEach(function(x,k){by[x.t].push('c:'+k);});
+  while(more){more=false;CVT.forEach(function(t){if(i<by[t.id].length){out.push(by[t.id][i]);more=true;}});i++;}return out;})();
 var NV=26;
 for(var dd=1;dd<=NV;dd++){
   (function(d){
     SM['dv_'+d]={id:'dv_'+d,grp:'day',cat:'day',name:'今日の単語・不規則動詞',icon:'📚',items:DECK.slice(Math.round((d-1)*DECK.length/NV),Math.round(d*DECK.length/NV))};
+    SM['cv_'+d]={id:'cv_'+d,grp:'day',cat:'day',name:'会話の言い回し',icon:'💬',items:[0,1,2,3].map(function(k){return CVSEQ[((d-1)*2+k)%CVSEQ.length];})};
     SM['rd_'+d]={id:'rd_'+d,grp:'day',cat:'day',name:'短文読解',icon:'📖',items:[0,1,2].map(function(q){return 'r:'+(d-1)+'_'+q;})};
   })(dd);
 }
@@ -387,10 +447,10 @@ var GSEQ=TOP.map(function(t){return 'g_'+t.id;}).concat(['s_0','s_1','s_2','weak
 var PLAN=[];
 GSEQ.forEach(function(g,i){
   var d=i+1,th=g.indexOf('g_')===0?TM[g.slice(2)].name:(g.charAt(0)==='s'?'英文ならべかえ':'文法のにがて復習');
-  PLAN.push({t:th,v:'dv_'+d,g:g,r:'rd_'+d});
+  PLAN.push({t:th,v:'dv_'+d,g:g,c:'cv_'+d,r:'rd_'+d});
 });
 PLAN.push({t:'総ふくしゅう①',rv:3},{t:'総ふくしゅう②+にがて',rv:2,w:2},{t:'にがて克服',rv:2,w:2},{t:'ファイナルテスト',rv:3});
-function learnedStageIds(d){var out=[];for(var i=0;i<d-1&&i<PLAN.length;i++){var P=PLAN[i];if(P.v)out.push(P.v);if(P.g&&P.g.indexOf('weak')!==0)out.push(P.g);}return out;}
+function learnedStageIds(d){var out=[];for(var i=0;i<d-1&&i<PLAN.length;i++){var P=PLAN[i];if(P.v)out.push(P.v);if(P.c)out.push(P.c);if(P.g&&P.g.indexOf('weak')!==0)out.push(P.g);}return out;}
 function learnedIds(d){var seen={},out=[];learnedStageIds(d).forEach(function(s){SM[s].items.forEach(function(id){if(!seen[id]){seen[id]=1;out.push(id);}});});return out;}
 function buildTasks(d){
   var P=PLAN[d-1],t=[],i;
@@ -406,6 +466,7 @@ function buildTasks(d){
     }
     T({k:'st',id:gid});
   }
+  if(P.c)T({k:'st',id:P.c});
   if(P.r)T({k:'st',id:P.r});
   if(P.w){learnedStageIds(d).map(function(id){return {id:id,m:mastery(SM[id].items)};}).sort(function(a,b){return a.m-b.m;}).slice(0,P.w).forEach(function(x){T({k:'st',id:x.id});});}
   return t;
@@ -421,6 +482,7 @@ var GROUPS=[
  {n:'文法',f:function(id){return id.charAt(0)==='g';}},
  {n:'過去分詞',f:function(id){return id.charAt(0)==='p';}},
  {n:'短文読解',f:function(id){return id.charAt(0)==='r';}},
+ {n:'会話',f:function(id){return id.charAt(0)==='c';}},
  {n:'並べ替え',f:function(id){return id.charAt(0)==='s';}}
 ];
 
@@ -505,6 +567,7 @@ function labelOf(id){
   if(k==='p'){var xp=IM[key];return xp[0]+' - '+xp[1]+' - '+xp[3];}
   if(k==='r'){var rs=key.split('_');return RD[+rs[0]].q[+rs[1]][0]+' → '+RD[+rs[0]].q[+rs[1]][1];}
   if(k==='s'){return SO[+key][1];}
+  if(k==='c'){var cq=CV[+key];return cq.d.map(function(l){return l[1].replace('( )',cq.a);}).join(' / ');}
   return id;
 }
 function makeQ(id){
@@ -537,6 +600,9 @@ function makeQ(id){
     var gq=G[+key],t=TM[gq.t];
     var opts=[gq.c[gq.a]];gq.c.forEach(function(c,i){if(i!==gq.a)opts.push(c);});
     q=mk({kind:'choice',gram:true,sent:gq.q,sub:'( ) に入るのは?',exp:'<b>答え:</b> '+esc(gq.q.replace('( )',gq.c[gq.a]))+'<br><span class="formula">【'+esc(t.name)+'の公式】</span><br>'+t.f},opts);
+  }else if(k==='c'){
+    var cq=CV[+key];
+    q=mk({kind:'choice',conv:true,lines:cq.d,sub:'会話の ( ) に入るのは?',say:cq.d.map(function(l){return l[1].replace('( )',cq.a);}).join(' '),exp:'<b>'+esc(cq.a)+'</b><br>'+esc(cq.ja)},[cq.a].concat(cq.w));
   }else{
     var so=SO[+key],tiles=so[1].split(' '),sh=tiles,n=0;
     do{sh=shuffle(tiles);n++;}while(sh.join(' ')===so[1]&&n<8);
@@ -566,22 +632,48 @@ function weakPool(){return ALL.filter(function(id){var it=getI(id);return it[2]>
 
 /* ================= BATTLE ================= */
 var view='home',tab='vocab',B=null,tok=0,quitAsk=false,resetStep=0,msg='',pendingTask=null;
-function startBattle(mode,stageId){
-  var pool,title,n=10;
-  if(mode==='stage'){var st=SM[stageId];pool=st.items;title=st.name;n=Math.min(12,pool.length);}
+function pickFor(mode,stageId){
+  var pool,title,icon='⚔️',n=10;
+  if(mode==='stage'){var st=SM[stageId];pool=st.items;title=st.name;icon=st.icon;n=Math.min(12,pool.length);}
   else if(mode==='weak'){pool=weakPool();title='弱点特訓';n=Math.min(10,pool.length);}
-  else if(mode==='rev'){pool=learnedIds(S.plan?S.plan.cur:1);if(!pool.length)pool=ALL;title='ふくしゅうバトル';n=Math.min(10,pool.length);}
+  else if(mode==='rev'){pool=learnedIds(S.plan?S.plan.cur:1);if(!pool.length)pool=ALL;title='ふくしゅうバトル';icon='🔁';n=Math.min(10,pool.length);}
   else{pool=ALL;title='フリーバトル';}
-  var ids=mode==='stage'&&pool.length<=12?shuffle(pool):pickWeighted(pool,n);
+  return {title:title,icon:icon,ids:mode==='stage'&&pool.length<=12?shuffle(pool):pickWeighted(pool,n)};
+}
+function newBattle(o){
   tok++;
-  B={mode:mode,stageId:stageId||null,title:title,ids:ids,n:ids.length,i:0,hearts:5,combo:0,maxCombo:0,ehpMax:ids.length*20,ehp:ids.length*20,correct:0,done:0,results:[],phase:'ask',last:null,q:makeQ(ids[0]),sel:[],enemy:ENEMIES[rnd(ENEMIES.length)],quitted:false,planTask:(pendingTask==null?null:pendingTask)};
-  pendingTask=null;
+  B=Object.assign({stageId:null,i:0,hearts:5,combo:0,maxCombo:0,ehpMax:o.ids.length*20,ehp:o.ids.length*20,correct:0,done:0,results:[],phase:'ask',last:null,q:makeQ(o.ids[0]),sel:[],enemy:ENEMIES[rnd(ENEMIES.length)],quitted:false,planTask:null,segs:null,seg:0},o,{n:o.ids.length});
   view='battle';quitAsk=false;persistBattle();save();render();
+}
+function startBattle(mode,stageId){
+  var r=pickFor(mode,stageId);
+  newBattle({mode:mode,stageId:stageId||null,title:r.title,ids:r.ids,planTask:(pendingTask==null?null:pendingTask)});
+  pendingTask=null;
+}
+/* 今日のミッションを、項目ごとにラウンドを分けて1回のバトルで続けて解く */
+function missionTasks(){var p=S.plan,idx=[];p.tasks.forEach(function(t,i){if(!t.done)idx.push(i);});if(!idx.length)idx=p.tasks.map(function(t,i){return i;});return idx;}
+function missionCount(){return missionTasks().reduce(function(a,i){var t=S.plan.tasks[i];return a+(t.k==='rev'?Math.min(10,Math.max(1,learnedIds(S.plan.cur).length||ALL.length)):Math.min(12,SM[t.id].items.length));},0);}
+function startMission(){
+  var segs=[],ids=[];
+  missionTasks().forEach(function(ti){
+    var t=S.plan.tasks[ti],r=t.k==='rev'?pickFor('rev'):pickFor('stage',t.id);
+    segs.push({t:ti,title:r.title,icon:r.icon,from:ids.length,n:r.ids.length,cor:0,hp:5});ids=ids.concat(r.ids);
+  });
+  newBattle({mode:'mission',title:'Day '+S.plan.cur+' のミッション',ids:ids,segs:segs,seg:0,ehpMax:segs[0].n*20,ehp:segs[0].n*20,roundNew:true});
+}
+// ラウンドの終わり(問題を出し切った・ハートがなくなった)なら次のラウンドへ。全部終わったら false
+function segCheck(){
+  var sg=B.segs[B.seg];
+  if(B.hearts>0&&B.i<sg.from+sg.n)return true;
+  sg.hp=B.hearts;B.seg++;
+  if(B.seg>=B.segs.length)return false;
+  var ns=B.segs[B.seg];B.i=ns.from;B.hearts=5;B.ehpMax=B.ehp=ns.n*20;B.enemy=ENEMIES[rnd(ENEMIES.length)];B.roundNew=true;
+  return true;
 }
 function damageFor(c){return 10+5*(c-1);}
 function persistBattle(){
   if(!B){S.battle=null;return;}
-  S.battle={mode:B.mode,stageId:B.stageId,title:B.title,ids:B.ids.slice(),n:B.n,i:(B.phase==='fb'?B.i+1:B.i),hearts:B.hearts,combo:B.combo,maxCombo:B.maxCombo,ehpMax:B.ehpMax,ehp:B.ehp,correct:B.correct,done:B.done,results:B.results.slice(),enemy:B.enemy,planTask:B.planTask};
+  S.battle={mode:B.mode,stageId:B.stageId,title:B.title,ids:B.ids.slice(),n:B.n,i:(B.phase==='fb'?B.i+1:B.i),hearts:B.hearts,combo:B.combo,maxCombo:B.maxCombo,ehpMax:B.ehpMax,ehp:B.ehp,correct:B.correct,done:B.done,results:B.results.slice(),enemy:B.enemy,planTask:B.planTask,segs:B.segs?JSON.parse(JSON.stringify(B.segs)):null,seg:B.seg||0};
 }
 function updateItem(id,ok){
   var it=getI(id).slice();
@@ -786,6 +878,8 @@ function submit(ok,pickedIdx){
   if(!B||B.phase!=='ask')return;
   var q=B.q,dmg=0;
   updateItem(q.id,ok);B.done++;
+  B.roundNew=false;
+  if(ok&&B.segs)B.segs[B.seg].cor++;
   if(ok){B.correct++;B.combo++;if(B.combo>B.maxCombo)B.maxCombo=B.combo;dmg=damageFor(B.combo);B.ehp=Math.max(0,B.ehp-dmg);}
   else{B.combo=0;B.hearts--;B.results.push(q.id);}
   beep(ok);
@@ -797,7 +891,8 @@ function submit(ok,pickedIdx){
 function advance(){
   if(!B)return;
   B.i++;
-  if(B.hearts<=0||B.i>=B.n){finishBattle();return;}
+  if(B.segs){if(!segCheck()){finishBattle();return;}}
+  else if(B.hearts<=0||B.i>=B.n){finishBattle();return;}
   B.q=makeQ(B.ids[B.i]);B.sel=[];B.phase='ask';B.last=null;B.note='';B.cells=null;B.cellMiss=0;persistBattle();save();render();
 }
 function touchStreak(){
@@ -805,7 +900,7 @@ function touchStreak(){
   S.streak=(S.last===yesterday())?S.streak+1:1;S.last=t;
 }
 function finishBattle(){
-  var n=B.n,cor=B.correct,win=(cor/n>=0.65&&B.hearts>0),ko=B.ehp<=0,perfect=(cor===n);
+  var n=B.n,cor=B.correct,win=(cor/n>=0.65&&(B.segs?true:B.hearts>0)),ko=B.ehp<=0,perfect=(cor===n);
   var xp=cor*10+(win?20:0)+(ko?10:0),tr=win?(8+(perfect?4:0)):(cor/n>=0.5?2:0),coins=cor*2;
   touchStreak();
   var d=S.daily;if(!d||d.d!==today())d=S.daily={d:today(),n:0,got:false};
@@ -815,13 +910,16 @@ function finishBattle(){
   if(B.stageId){var r=S.stages[B.stageId]||{plays:0,best:0};r.plays++;if(cor/n>r.best)r.best=cor/n;S.stages[B.stageId]=r;}
   var unlocked=FIGHTERS.filter(function(f){return f.need>oldTr&&f.need<=S.tr;});
   B.res={win:win,ko:ko,perfect:perfect,xp:xp,tr:tr,coins:coins,bonus:bonus,unlocked:unlocked,lvUp:lvl(S.xp)>oldLv,lv:lvl(S.xp)};
-  if(B.planTask!=null&&S.plan&&S.plan.tasks[B.planTask]){
-    var tk=S.plan.tasks[B.planTask];tk.att=(tk.att||0)+1;if(win||tk.att>=2)tk.done=true;
+  function credit(ti,w){
+    if(!S.plan||!S.plan.tasks[ti])return;
+    var tk=S.plan.tasks[ti];tk.att=(tk.att||0)+1;if(w||tk.att>=2)tk.done=true;
     if(S.plan.tasks.every(function(x){return x.done;})&&!(S.plan.log[S.plan.cur])){
       S.plan.log[S.plan.cur]=today();S.plan.doneDate=today();B.res.dayDone=true;
       if(S.plan.cur>=PLAN.length)S.plan.fin=true;
     }
   }
+  if(B.segs)B.segs.forEach(function(sg){sg.win=sg.cor/sg.n>=0.65&&sg.hp>0;credit(sg.t,sg.win);});
+  else if(B.planTask!=null)credit(B.planTask,win);
   S.battle=null;save();view='result';tok++;render();
 }
 
@@ -873,8 +971,9 @@ function vHome(){
   if(!p)h+='<button class="btn p" data-act="plan" style="font-size:20px;padding:18px 10px">📅 30日プログラムをはじめる</button><div class="muted" style="text-align:center;margin:6px 0 12px">1日20分・順番にやれば1か月で中1〜中3を一周できるよ</div>';
   else if(p.fin)h+='<button class="btn p" data-act="plan" style="font-size:20px;padding:18px 10px">🎓 30日プログラム かんそう!</button><div style="height:12px"></div>';
   else{var allDone=p.tasks.every(function(t){return t.done;});
-    var lbl=hasB?'📅 Day '+p.cur+' のミッション一覧を見る':'▶ 今日のミッション Day '+p.cur+'「'+esc(PLAN[p.cur-1].t)+'」';
-    h+='<button class="btn '+(hasB?'d':'p')+'" data-act="plan" style="font-size:'+(hasB?16:20)+'px;padding:'+(hasB?12:16)+'px 10px">'+lbl+'<br><span style="font-size:14px">'+(allDone?'今日のミッション かんりょう! ✅':'ミッション '+planDone()+' / '+p.tasks.length+' かんりょう')+'</span></button>'+(hasB?'':'<div class="muted" style="text-align:center;margin:6px 0 0">👆 毎日ここから。やる順番に出てくるよ</div>')+'<div style="height:12px"></div>';}
+    var lbl=hasB?'📅 Day '+p.cur+' のミッション一覧を見る':(allDone?'📅 Day '+p.cur+' のミッション':'▶ 今日のミッション Day '+p.cur+'「'+esc(PLAN[p.cur-1].t)+'」');
+    if(!hasB&&!allDone)h+='<button class="btn p" data-act="mission" style="font-size:20px;padding:16px 10px">'+lbl+'<br><span style="font-size:14px">ぜんぶ続けて '+missionCount()+'問 ・ ミッション '+planDone()+' / '+p.tasks.length+' かんりょう</span></button><div class="muted" style="text-align:center;margin:6px 0 8px">👆 毎日ここから。単語→文法→会話→読解と、続けて出てくるよ</div><button class="btn d sm" data-act="plan">📅 ミッション一覧から1つずつやる</button><div style="height:12px"></div>';
+    else h+='<button class="btn '+(hasB?'d':'p')+'" data-act="plan" style="font-size:'+(hasB?16:20)+'px;padding:'+(hasB?12:16)+'px 10px">'+lbl+'<br><span style="font-size:14px">'+(allDone?'今日のミッション かんりょう! ✅':'ミッション '+planDone()+' / '+p.tasks.length+' かんりょう')+'</span></button>'+(hasB?'':'<div class="muted" style="text-align:center;margin:6px 0 0">👆 毎日ここから。やる順番に出てくるよ</div>')+'<div style="height:12px"></div>';}
   h+='<button class="btn d" data-act="daily" style="font-size:18px;padding:14px 10px">⚔️ フリーバトル(おまかせ10問)</button><div class="muted" style="text-align:center;margin:6px 0 12px">全部の中から、にがてが多めに出るよ</div>';
   h+='<div class="row"><button class="btn p" data-act="stages">🗺️ ステージ</button><button class="btn g" data-act="weak"'+(weak<5?' disabled':'')+'>🎯 弱点特訓</button></div>';
   if(weak<5)h+='<div class="muted" style="text-align:center;margin-top:6px">弱点特訓は、まちがいがたまると使えるよ</div>';
@@ -883,7 +982,7 @@ function vHome(){
 }
 
 function vStages(){
-  var tabs=[['vocab','たんご'],['irr','ふきそく動詞'],['gram','ぶんぽう'],['sort','ならべかえ']];
+  var tabs=[['vocab','たんご'],['irr','ふきそく動詞'],['gram','ぶんぽう'],['conv','かいわ'],['sort','ならべかえ']];
   var h=head('🗺️ ステージ')+writeSwitch()+'<div class="tabs">'+tabs.map(function(t){return '<button class="tab'+(tab===t[0]?' on':'')+'" data-act="tab" data-v="'+t[0]+'">'+t[1]+'</button>';}).join('')+'</div>';
   var list=STAGES.filter(function(s){return s.grp===tab;}),recId=null,rm=2;
   list.forEach(function(s){var m=mastery(s.items);if(m<rm){rm=m;recId=s.id;}});
@@ -898,7 +997,7 @@ function vPlan(){
   var p=S.plan,h=head('📅 30日プログラム');
   if(!p){
     return h+'<div class="card"><div style="font-size:19px;margin-bottom:8px">1か月で中1〜中2を一周!</div><div class="ft">'
-      +'・<b>中1〜中3</b>の範囲を、1か月で一周<br>・1日 <b>20分ほど</b>(バトル4回)<br>・毎日のメニューは<b>まぜまぜ</b>:<br>　① 前の日までの<b>ふくしゅう</b><br>　② 今日の<b>単語・不規則動詞</b>(いろいろな種類をまぜて)<br>　③ <b>文法</b>1テーマ(中1 → 中3の順)<br>　④ <b>短文読解</b>1つ<br>・Day23〜26は、にがてな文法をアプリが選んで集中ふくしゅう<br>・Day27〜30は総ふくしゅうと<b>ファイナルテスト</b></div>'
+      +'・<b>中1〜中3</b>の範囲を、1か月で一周<br>・1日 <b>20分ほど</b>(バトル5回)<br>・毎日のメニューは<b>まぜまぜ</b>:<br>　① 前の日までの<b>ふくしゅう</b><br>　② 今日の<b>単語・不規則動詞</b>(いろいろな種類をまぜて)<br>　③ <b>文法</b>1テーマ(中1 → 中3の順)<br>　④ <b>会話</b>の決まった言い回し<br>　⑤ <b>短文読解</b>1つ<br>・Day23〜26は、にがてな文法をアプリが選んで集中ふくしゅう<br>・Day27〜30は総ふくしゅうと<b>ファイナルテスト</b></div>'
       +'<div class="note" style="margin-top:8px">1日の分が終わったら、次の日(カレンダー)に次のミッションが開きます。休んだ日があっても、そのまま続きからでOK。</div></div><button class="btn" data-act="planstart">はじめる!</button>';
   }
   var now=Math.round(mastery(ALL)*100);
@@ -910,7 +1009,8 @@ function vPlan(){
     return h+'<div class="card" style="text-align:center;border-color:#ffd23f"><div style="font-size:60px">🎓</div><div class="big-title" style="font-size:26px">30日かんそう!</div><div style="margin-top:8px">マスター度 <span class="num">'+p.base+'%</span> → <span class="num">'+now+'%</span></div><div class="note" style="margin-top:8px">ここからは「ステージ」「弱点特訓」「フリーバトル」で、のこったにがてをつぶそう。</div></div>';
   }
   var P=PLAN[p.cur-1],allDone=p.tasks.every(function(t){return t.done;});
-  h+='<div class="card"><div style="font-size:20px">Day '+p.cur+'「'+esc(P.t)+'」</div><div class="muted" style="margin-bottom:6px">'+(P.rv?'これまでの内容をまとめてふくしゅう':'ふくしゅう → 単語 → 文法 → 短文読解')+'</div>';
+  h+='<div class="card"><div style="font-size:20px">Day '+p.cur+'「'+esc(P.t)+'」</div><div class="muted" style="margin-bottom:6px">'+(P.rv?'これまでの内容をまとめてふくしゅう':'ふくしゅう → 単語 → 文法 → 会話 → 短文読解')+'</div>';
+  if(!allDone)h+='<button class="btn p" data-act="mission" style="margin:4px 0 10px">▶ ぜんぶ続けてやる('+missionCount()+'問)</button><div class="muted" style="margin-bottom:6px">1つずつやるときは、下からえらんでね</div>';
   p.tasks.forEach(function(t,i){
     var lab=t.k==='rev'?'🔁 ふくしゅうバトル':(SM[t.id].icon+' '+SM[t.id].name);
     h+='<div class="stage" data-act="ptask" data-i="'+i+'"><div class="tx">'+esc(lab)+'<div class="muted">'+(t.k==='rev'?'これまでの内容から10問':SM[t.id].items.length+'問')+(t.att&&!t.done?' ・ もう1回で合格あつかい':'')+'</div></div><div style="font-size:24px">'+(t.done?'✅':'▶')+'</div></div>';
@@ -925,6 +1025,7 @@ function hearts(n){var s='';for(var i=0;i<5;i++)s+=i<n?'❤️':'🖤';return s;
 function vBattle(){
   var q=B.q,fb=B.phase==='fb',L=B.last,pc=Math.round(B.ehp/B.ehpMax*100);
   var h='<div class="bt-top"><button class="back" data-act="quit">✕</button><div class="hearts">'+hearts(B.hearts)+'</div><div class="qn num">'+(B.i+1)+'/'+B.n+'</div></div>';
+  if(B.segs){var sg=B.segs[B.seg];h+='<div class="round'+(B.roundNew?' new':'')+'">ROUND '+(B.seg+1)+' / '+B.segs.length+'　'+sg.icon+' '+esc(sg.title)+'　<span class="num">'+(B.i-sg.from+1)+' / '+sg.n+'</span></div>';}
   h+='<div class="enemy"><div class="emo'+(fb&&L&&L.ok?' hit':'')+(B.ehp<=0?' ko':'')+'">'+B.enemy+'</div>'+(fb&&L&&L.ok?'<div class="dmg">-'+L.dmg+'</div>':'')+'<div class="bar hp" style="margin-top:6px"><i style="width:'+pc+'%"></i></div><div class="formula">敵HP '+B.ehp+' / '+B.ehpMax+'</div></div>';
   h+='<div class="combo">'+(B.combo>0?'🔥 '+B.combo+' COMBO　':'')+'ダメージ = 10 + 5×(コンボ−1) = <b>'+damageFor(B.combo+1)+'</b></div>';
   if(q.kind==='choice'){
@@ -933,13 +1034,15 @@ function vBattle(){
         +(B.hint?'<div class="phint">'+q.words.map(function(w){return esc(w[0])+' … '+esc(w[1]);}).join(' ／ ')+'</div>':'')+'</div>';
     }
     h+='<div class="qcard"><div class="sub">'+esc(q.sub)+'</div>';
-    if(q.gram){
+    if(q.conv){
+      h+='<div class="conv">'+q.lines.map(function(l){var t=esc(l[1]).replace('( )',fb?'<span class="blank fill">'+esc(q.choices[q.ans].t)+'</span>':'<span class="blank">&nbsp;&nbsp;&nbsp;&nbsp;</span>');return '<div class="cl"><span class="who">'+esc(l[0])+'</span><span>'+t+'</span></div>';}).join('')+'</div>';
+    }else if(q.gram){
       var sent=esc(q.sent).replace('( )',fb?'<span class="blank fill">'+esc(q.choices[q.ans].t)+'</span>':'<span class="blank">&nbsp;&nbsp;&nbsp;&nbsp;</span>');
       h+='<div class="sent">'+sent+'</div>';
     }else{
       h+='<div class="big"'+(q.read?' style="font-size:20px"':'')+'>'+esc(q.prompt)+(q.speak?'<button class="say" data-act="speak" data-t="'+esc(q.speak)+'">🔊</button>':'')+'</div>';
     }
-    h+='</div><div class="choices"'+(q.read?' style="grid-template-columns:1fr"':'')+'>';
+    h+='</div><div class="choices"'+(q.read||q.conv?' style="grid-template-columns:1fr"':'')+'>';
     q.choices.forEach(function(c,i){
       var cls='ch';
       if(fb){if(c.ok)cls+=' ok';else if(L.pick===i)cls+=' ng';else cls+=' dim';}
@@ -992,8 +1095,13 @@ function vResult(){
     B.results.forEach(function(id){h+='<div class="kv" style="font-size:14px;font-weight:500"><span>'+esc(labelOf(id))+'</span></div>';});
     h+='</div>';
   }
+  if(B.segs){
+    h+='<div class="card"><div style="margin-bottom:6px">📋 ラウンドごとのけっか</div>';
+    B.segs.forEach(function(sg){h+='<div class="kv" style="font-size:14px"><span>'+sg.icon+' '+esc(sg.title)+'</span><span>'+sg.cor+' / '+sg.n+' '+(sg.win?'✅':'(もう1回で✅)')+'</span></div>';});
+    h+='</div>';
+  }
   if(r.dayDone)h+='<div class="card" style="text-align:center;border-color:#34d399">📅 Day '+S.plan.cur+' のミッション かんりょう! 🎉</div>';
-  if(B.planTask!=null)h+='<div class="row"><button class="btn d" data-act="plan">ミッションへ</button><button class="btn" data-act="again">もう1回!</button></div>';
+  if(B.planTask!=null||B.segs)h+='<div class="row"><button class="btn d" data-act="plan">ミッションへ</button><button class="btn" data-act="again">もう1回!</button></div>';
   else h+='<div class="row"><button class="btn d" data-act="home">ホーム</button><button class="btn" data-act="again">もう1回!</button></div>';
   return h;
 }
@@ -1064,8 +1172,9 @@ app.addEventListener('click',function(e){
   else if(a==='quityes'){quitAsk=false;persistBattle();save();view='home';B=null;tok++;}
   else if(a==='resume'){
     if(S.battle&&S.battle.ids){
-      var sb=S.battle;B=Object.assign({},sb,{ids:sb.ids.slice(),results:sb.results.slice(),phase:'ask',last:null,sel:[]});tok++;
-      if(B.i>=B.n||B.hearts<=0){finishBattle();return;}
+      var sb=S.battle;B=Object.assign({},sb,{ids:sb.ids.slice(),results:sb.results.slice(),segs:sb.segs?JSON.parse(JSON.stringify(sb.segs)):null,phase:'ask',last:null,sel:[]});tok++;
+      if(B.segs){if(!segCheck()){finishBattle();return;}}
+      else if(B.i>=B.n||B.hearts<=0){finishBattle();return;}
       B.q=makeQ(B.ids[B.i]);view='battle';quitAsk=false;
     }
   }
@@ -1087,6 +1196,8 @@ app.addEventListener('click',function(e){
     if(tk.k==='rev')startBattle('rev');else startBattle('stage',tk.id);
     return;
   }
+  else if(a==='mission'){if(S.plan&&!S.plan.fin)startMission();return;}
+  else if(a==='again'&&B&&B.mode==='mission'){startMission();return;}
   else if(a==='again'){pendingTask=(B.planTask!=null?B.planTask:null);if(B.mode==='stage')startBattle('stage',B.stageId);else startBattle(B.mode);return;}
   else if(a==='speak'){speak(t.getAttribute('data-t'));return;}
   else if(a==='sound'){S.sound=!S.sound;save();}

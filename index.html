@@ -439,7 +439,7 @@ var NV=26;
 for(var dd=1;dd<=NV;dd++){
   (function(d){
     SM['dv_'+d]={id:'dv_'+d,grp:'day',cat:'day',name:'今日の単語・不規則動詞',icon:'📚',items:DECK.slice(Math.round((d-1)*DECK.length/NV),Math.round(d*DECK.length/NV))};
-    SM['cv_'+d]={id:'cv_'+d,grp:'day',cat:'day',name:'会話の言い回し',icon:'💬',items:[0,1,2,3].map(function(k){return CVSEQ[((d-1)*2+k)%CVSEQ.length];})};
+    SM['cv_'+d]={id:'cv_'+d,grp:'day',cat:'day',name:'会話の言い回し',icon:'💬',items:[0,1,2,3].map(function(k){return CVSEQ[((d-1)*4+k)%CVSEQ.length];})};
     SM['rd_'+d]={id:'rd_'+d,grp:'day',cat:'day',name:'短文読解',icon:'📖',items:[0,1,2].map(function(q){return 'r:'+(d-1)+'_'+q;})};
   })(dd);
 }
@@ -632,11 +632,11 @@ function weakPool(){return ALL.filter(function(id){var it=getI(id);return it[2]>
 
 /* ================= BATTLE ================= */
 var view='home',tab='vocab',B=null,tok=0,quitAsk=false,resetStep=0,msg='',pendingTask=null;
-function pickFor(mode,stageId){
+function pickFor(mode,stageId,skip){
   var pool,title,icon='⚔️',n=10;
   if(mode==='stage'){var st=SM[stageId];pool=st.items;title=st.name;icon=st.icon;n=Math.min(12,pool.length);}
   else if(mode==='weak'){pool=weakPool();title='弱点特訓';n=Math.min(10,pool.length);}
-  else if(mode==='rev'){pool=learnedIds(S.plan?S.plan.cur:1);if(!pool.length)pool=ALL;title='ふくしゅうバトル';icon='🔁';n=Math.min(10,pool.length);}
+  else if(mode==='rev'){pool=learnedIds(S.plan?S.plan.cur:1);if(!pool.length)pool=ALL;if(skip)pool=pool.filter(function(id){return !skip[id];});title='ふくしゅうバトル';icon='🔁';n=Math.min(10,pool.length);}
   else{pool=ALL;title='フリーバトル';}
   return {title:title,icon:icon,ids:mode==='stage'&&pool.length<=12?shuffle(pool):pickWeighted(pool,n)};
 }
@@ -654,9 +654,12 @@ function startBattle(mode,stageId){
 function missionTasks(){var p=S.plan,idx=[];p.tasks.forEach(function(t,i){if(!t.done)idx.push(i);});if(!idx.length)idx=p.tasks.map(function(t,i){return i;});return idx;}
 function missionCount(){return missionTasks().reduce(function(a,i){var t=S.plan.tasks[i];return a+(t.k==='rev'?Math.min(10,Math.max(1,learnedIds(S.plan.cur).length||ALL.length)):Math.min(12,SM[t.id].items.length));},0);}
 function startMission(){
-  var segs=[],ids=[];
-  missionTasks().forEach(function(ti){
-    var t=S.plan.tasks[ti],r=t.k==='rev'?pickFor('rev'):pickFor('stage',t.id);
+  var segs=[],ids=[],picks={},used={},tis=missionTasks();
+  // ふくしゅう以外を先に決めて、ふくしゅうではそれと同じ問題を出さない
+  tis.forEach(function(ti){var t=S.plan.tasks[ti];if(t.k!=='rev'){picks[ti]=pickFor('stage',t.id);picks[ti].ids.forEach(function(id){used[id]=1;});}});
+  tis.forEach(function(ti){
+    var r=picks[ti];if(!r){r=pickFor('rev',null,used);r.ids.forEach(function(id){used[id]=1;});}
+    if(!r.ids.length)return;
     segs.push({t:ti,title:r.title,icon:r.icon,from:ids.length,n:r.ids.length,cor:0,hp:5});ids=ids.concat(r.ids);
   });
   newBattle({mode:'mission',title:'Day '+S.plan.cur+' のミッション',ids:ids,segs:segs,seg:0,ehpMax:segs[0].n*20,ehp:segs[0].n*20,roundNew:true});

@@ -794,12 +794,13 @@ function vHome(){
    +'<div class="chips"><span class="chip">🏆 '+S.tr+'</span><span class="chip">🪙 '+S.coins+'</span><span class="chip">🔥 '+S.streak+'日れんぞく</span></div>'
    +(next?'<div class="muted" style="margin-top:8px">次のファイター「'+esc(next.n)+'」まで あと 🏆'+(next.need-S.tr)+'</div>':'')+'</div>';
   h+='<div class="card flat"><div style="display:flex;justify-content:space-between"><span>📅 今日のノルマ</span><span class="num">'+dn+' / 20</span></div><div class="bar" style="margin-top:6px"><i style="width:'+(dn*5)+'%"></i></div><div class="muted" style="margin-top:4px">'+(dn>=20?'クリア! すごい!':'20問やると コイン+20')+'</div></div>';
-  if(S.battle&&S.battle.ids)h+='<button class="btn g" data-act="resume" style="font-size:20px;padding:16px 10px;margin-bottom:12px">▶ つづきから ('+esc(S.battle.title)+' '+Math.min(S.battle.i+1,S.battle.n)+'/'+S.battle.n+'問目)</button>';
-  var p=S.plan;
-  if(!p)h+='<button class="btn p" data-act="plan" style="font-size:20px;padding:18px 10px">📅 30日プログラムをはじめる</button><div class="muted" style="text-align:center;margin:6px 0 12px">1日15分・順番にやれば1か月で中1〜中2を一周できるよ</div>';
+  var p=S.plan,hasB=!!(S.battle&&S.battle.ids);
+  if(hasB)h+='<button class="btn g" data-act="resume" style="font-size:22px;padding:18px 10px">▶ つづきをやる<br><span style="font-size:14px">'+esc(S.battle.title)+'　'+Math.min(S.battle.i+1,S.battle.n)+' / '+S.battle.n+'問目から</span></button><div class="muted" style="text-align:center;margin:6px 0 12px">👆 まずはここ! とちゅうで やめたところから再開するよ</div>';
+  if(!p)h+='<button class="btn p" data-act="plan" style="font-size:20px;padding:18px 10px">📅 30日プログラムをはじめる</button><div class="muted" style="text-align:center;margin:6px 0 12px">1日20分・順番にやれば1か月で中1〜中3を一周できるよ</div>';
   else if(p.fin)h+='<button class="btn p" data-act="plan" style="font-size:20px;padding:18px 10px">🎓 30日プログラム かんそう!</button><div style="height:12px"></div>';
   else{var allDone=p.tasks.every(function(t){return t.done;});
-    h+='<button class="btn p" data-act="plan" style="font-size:20px;padding:16px 10px">📅 Day '+p.cur+'「'+esc(PLAN[p.cur-1].t)+'」<br><span style="font-size:14px">'+(allDone?'今日のミッション かんりょう! ✅':'ミッション '+planDone()+' / '+p.tasks.length+' ▶')+'</span></button><div style="height:12px"></div>';}
+    var lbl=hasB?'📅 Day '+p.cur+' のミッション一覧を見る':'▶ 今日のミッション Day '+p.cur+'「'+esc(PLAN[p.cur-1].t)+'」';
+    h+='<button class="btn '+(hasB?'d':'p')+'" data-act="plan" style="font-size:'+(hasB?16:20)+'px;padding:'+(hasB?12:16)+'px 10px">'+lbl+'<br><span style="font-size:14px">'+(allDone?'今日のミッション かんりょう! ✅':'ミッション '+planDone()+' / '+p.tasks.length+' かんりょう')+'</span></button>'+(hasB?'':'<div class="muted" style="text-align:center;margin:6px 0 0">👆 毎日ここから。やる順番に出てくるよ</div>')+'<div style="height:12px"></div>';}
   h+='<button class="btn d" data-act="daily" style="font-size:18px;padding:14px 10px">⚔️ フリーバトル(おまかせ10問)</button><div class="muted" style="text-align:center;margin:6px 0 12px">全部の中から、にがてが多めに出るよ</div>';
   h+='<div class="row"><button class="btn p" data-act="stages">🗺️ ステージ</button><button class="btn g" data-act="weak"'+(weak<5?' disabled':'')+'>🎯 弱点特訓</button></div>';
   if(weak<5)h+='<div class="muted" style="text-align:center;margin-top:6px">弱点特訓は、まちがいがたまると使えるよ</div>';

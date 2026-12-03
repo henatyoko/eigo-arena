@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>えいごアリーナ - 中1・中2をバトルで取り戻せ</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Bungee&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#17123a;color:#fff;font-family:'Zen Maru Gothic','Hiragino Maru Gothic ProN','Hiragino Sans',sans-serif;font-weight:700}
+body{background:radial-gradient(1200px 600px at 50% -10%,#3b2a8f 0%,#1d1650 50%,#120e2e 100%);min-height:100vh}
+#app{max-width:520px;margin:0 auto;padding:14px 14px 60px}
+h1,h2,h3{margin:0}
+.num{font-family:'Bungee','Zen Maru Gothic',sans-serif;letter-spacing:.5px}
+.card{background:#2a2166;border:3px solid #4a3ba8;border-radius:20px;padding:14px;margin:12px 0;box-shadow:0 5px 0 #1a1347}
+.card.flat{box-shadow:none}
+.btn{display:block;width:100%;border:0;border-radius:18px;padding:15px 12px;font:inherit;font-weight:900;font-size:18px;color:#2b1a00;background:#ffd23f;border-bottom:6px solid #c99a00;cursor:pointer;text-align:center}
+.btn:active{transform:translateY(4px);border-bottom-width:2px}
+.btn.p{background:#8b5cf6;color:#fff;border-bottom-color:#5b32c4}
+.btn.g{background:#34d399;color:#04301f;border-bottom-color:#14946a}
+.btn.r{background:#fb7185;color:#fff;border-bottom-color:#c33a52}
+.btn.d{background:#3a3080;color:#fff;border-bottom-color:#241c56}
+.btn.sm{font-size:15px;padding:11px 10px;border-radius:14px}
+.btn[disabled]{opacity:.45;filter:grayscale(.5);cursor:not-allowed}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.muted{color:#b9b0ee;font-size:13px;font-weight:500}
+.hero{display:flex;gap:12px;align-items:center}
+.avatar{width:84px;height:84px;border-radius:24px;background:linear-gradient(145deg,#8b5cf6,#ffd23f);display:flex;align-items:center;justify-content:center;font-size:50px;border:4px solid #fff;box-shadow:0 5px 0 #1a1347;flex:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chip{background:#17123a;border:2px solid #4a3ba8;border-radius:999px;padding:4px 12px;font-size:15px}
+.bar{height:16px;background:#17123a;border-radius:99px;overflow:hidden;border:2px solid #4a3ba8}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,#34d399,#a3e635);border-radius:99px;transition:width .5s}
+.bar.hp>i{background:linear-gradient(90deg,#fb7185,#f43f5e)}
+.bar.xp>i{background:linear-gradient(90deg,#8b5cf6,#38bdf8)}
+.formula{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:#c9bfff;font-weight:500}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.top h2{flex:1;font-size:22px}
+.back{background:#3a3080;border:0;color:#fff;border-radius:12px;padding:8px 14px;font:inherit;font-weight:900;cursor:pointer}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0}
+.tab{flex:none;background:#2a2166;border:2px solid #4a3ba8;color:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+.tab.on{background:#ffd23f;color:#2b1a00;border-color:#ffd23f}
+.stage{display:flex;align-items:center;gap:12px;background:#2a2166;border:3px solid #4a3ba8;border-radius:18px;padding:12px;margin:10px 0;cursor:pointer;box-shadow:0 4px 0 #1a1347}
+.stage:active{transform:translateY(3px);box-shadow:none}
+.stage .ic{font-size:30px;width:50px;height:50px;border-radius:14px;background:#17123a;display:flex;align-items:center;justify-content:center;flex:none}
+.stage .tx{flex:1;min-width:0}
+.stars{letter-spacing:2px;color:#ffd23f;font-size:18px}
+.stars .off{color:#4a3ba8}
+.rec{border-color:#ffd23f}
+/* battle */
+.bt-top{display:flex;align-items:center;gap:10px}
+.hearts{flex:1;font-size:20px}
+.qn{font-size:16px}
+.enemy{text-align:center;margin:8px 0 4px;position:relative}
+.enemy .emo{font-size:76px;line-height:1;display:inline-block}
+.enemy .emo.hit{animation:shake .35s}
+.enemy .emo.ko{animation:ko .8s forwards}
+.dmg{position:absolute;left:50%;top:6px;transform:translateX(20px);font-family:'Bungee';font-size:32px;color:#ffd23f;text-shadow:0 3px 0 #7a5200,0 0 12px #000;animation:rise 1s forwards;pointer-events:none}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-12px) rotate(-6deg)}75%{transform:translateX(12px) rotate(6deg)}}
+@keyframes ko{to{transform:rotate(90deg) scale(.5);opacity:.2}}
+@keyframes rise{from{opacity:1;transform:translate(20px,0)}to{opacity:0;transform:translate(20px,-50px)}}
+.combo{text-align:center;font-size:13px;margin:6px 0;color:#ffd23f}
+.qcard{background:#fff;color:#1d1650;border-radius:22px;padding:18px 14px;margin:10px 0;border-bottom:7px solid #cfc6ff;text-align:center}
+.qcard .sub{font-size:13px;color:#6d5cc4;margin-bottom:6px}
+.qcard .big{font-size:32px;font-weight:900;line-height:1.3;word-break:break-word}
+.qcard .sent{font-size:23px;font-weight:900;line-height:1.55}
+.blank{display:inline-block;min-width:64px;border-bottom:4px solid #8b5cf6;color:#8b5cf6;margin:0 4px}
+.blank.fill{color:#0a8a5b;border-color:#34d399}
+.say{border:0;background:#ede9fe;border-radius:999px;padding:4px 12px;font-size:16px;margin-left:8px;cursor:pointer}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.ch{border:0;border-radius:16px;padding:16px 8px;font:inherit;font-size:19px;font-weight:900;background:#8b5cf6;color:#fff;border-bottom:6px solid #5b32c4;cursor:pointer;min-height:64px;word-break:break-word}
+.ch:active{transform:translateY(4px);border-bottom-width:2px}
+.ch.ok{background:#34d399;color:#04301f;border-bottom-color:#14946a}
+.ch.ng{background:#fb7185;border-bottom-color:#c33a52}
+.ch.dim{opacity:.4}
+.fb{border-radius:16px;padding:12px;margin:10px 0;font-size:15px;line-height:1.6}
+.fb.ok{background:#064e3b;border:2px solid #34d399}
+.fb.ng{background:#4c0519;border:2px solid #fb7185}
+.fb b{color:#ffd23f}
+.slots,.pool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:54px}
+.slots{background:#ede9fe;border-radius:14px;padding:8px;margin:8px 0;border:3px dashed #8b5cf6}
+.tile{border:0;border-radius:12px;padding:10px 14px;font:inherit;font-size:19px;font-weight:900;background:#8b5cf6;color:#fff;border-bottom:5px solid #5b32c4;cursor:pointer}
+.tile.on{background:#ffd23f;color:#2b1a00;border-bottom-color:#c99a00}
+.tile.ghost{background:#2a2166;border:2px dashed #4a3ba8;width:56px;height:46px;padding:0}
+.overlay{position:fixed;inset:0;background:rgba(10,6,30,.82);display:flex;align-items:center;justify-content:center;padding:20px;z-index:9}
+.overlay .card{max-width:400px;width:100%;text-align:center}
+.res-emo{font-size:70px;text-align:center}
+.big-title{font-family:'Bungee','Zen Maru Gothic';font-size:34px;text-align:center;color:#ffd23f;text-shadow:0 4px 0 #7a5200}
+.kv{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #4a3ba8}
+.kv:last-child{border:0}
+.fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.fcell{background:#2a2166;border:3px solid #4a3ba8;border-radius:18px;padding:10px 4px;text-align:center;cursor:pointer}
+.fcell.sel{border-color:#ffd23f;background:#3b2f86}
+.fcell.lock{opacity:.45;cursor:default}
+.fcell .e{font-size:42px}
+textarea{width:100%;min-height:90px;border-radius:12px;border:2px solid #4a3ba8;background:#17123a;color:#fff;padding:8px;font-size:12px;font-family:ui-monospace,monospace}
+.ft{font-size:15px;line-height:1.75;font-weight:500}
+.ft b{font-weight:900;color:#ffd23f}
+.ft u{text-decoration:none;color:#34d399;font-weight:900}
+.wbox{position:relative;background:#fff;border-radius:16px;border-bottom:6px solid #cfc6ff;height:210px;margin:8px 0;background-image:repeating-linear-gradient(transparent 0 138px,#c7d2fe 138px 140px,transparent 140px 210px);overflow:hidden}
+.wbox canvas{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.wbox .guide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#d4d0f4;font-weight:900;pointer-events:none;letter-spacing:2px;padding:0 8px;text-align:center}
+.ans{background:#064e3b;border:2px solid #34d399;border-radius:14px;padding:10px;text-align:center;font-size:30px;font-weight:900;margin:8px 0;word-break:break-word}
+.wsw{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sw{border:0;border-radius:999px;padding:8px 16px;font:inherit;font-weight:900;cursor:pointer;background:#3a3080;color:#fff}
+.sw.on{background:#34d399;color:#04301f}
+.cells{display:grid;gap:6px;margin:10px 0}
+.cell{position:relative;background:#fff;border:3px solid #cfc6ff;border-radius:12px;aspect-ratio:3/4;overflow:hidden}
+.cell canvas{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:none}
+.cell.ok{border-color:#34d399;background:#d1fae5}.cell.ng{border-color:#fb7185;background:#ffe4e6}.cell.chk{border-color:#ffd23f;background:#fffbe6}
+.cell .rd{position:absolute;right:4px;bottom:2px;font-size:15px;color:#0a8a5b;font-weight:900;pointer-events:none}
+.cell.ng .rd{color:#e11d48;pointer-events:auto;cursor:pointer;background:#fff;border-radius:8px;padding:1px 5px;right:3px;bottom:3px}
+.cell .cx{position:absolute;right:2px;top:2px;border:0;background:#ede9fe;color:#6d5cc4;border-radius:50%;width:18px;height:18px;font-size:10px;line-height:18px;padding:0;cursor:pointer;z-index:2}
+.dgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:8px 0}
+.dcell{background:#17123a;border:2px solid #4a3ba8;border-radius:10px;text-align:center;padding:6px 0;font-size:13px}
+.dcell.done{background:#14532d;border-color:#34d399}
+.dcell.cur{border-color:#ffd23f;background:#4a3b00;color:#ffd23f}
+.dcell.rv{font-size:11px}
+.note{font-size:12px;color:#b9b0ee;font-weight:500;line-height:1.6}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function(){
+'use strict';
+var KEY='eigoArena_v1';
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]});}
+function rnd(n){return Math.floor(Math.random()*n);}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=rnd(i+1),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function chunkEven(arr,size){var k=Math.ceil(arr.length/size),per=Math.ceil(arr.length/k),out=[];for(var i=0;i<arr.length;i+=per)out.push(arr.slice(i,i+per));return out;}
+
+/* ================= DATA ================= */
+var V=[];
+function addV(cat,str){str.split(',').forEach(function(p){var x=p.split('|');V.push([cat,x[0].trim(),x[1].trim()]);});}
+addV('verb','make|作る,use|使う,help|助ける・手伝う,know|知っている,think|思う・考える,want|ほしい・したい,need|必要とする,like|好む,live|住む,work|働く,study|勉強する,play|遊ぶ・(スポーツ)をする,speak|話す,read|読む,write|書く,listen|聞く,watch|じっと見る・観戦する,look|(〜を)見る・〜に見える,come|来る,go|行く,give|与える,take|取る,bring|持ってくる,buy|買う,sell|売る,eat|食べる,drink|飲む,sleep|眠る,run|走る,walk|歩く,swim|泳ぐ,wait|待つ,ask|たずねる,answer|答える,learn|学ぶ,teach|教える,meet|会う,visit|訪れる,start|始める,finish|終える,enjoy|楽しむ,practice|練習する,try|試す・努力する,remember|覚えている,forget|忘れる,decide|決める,choose|選ぶ');
+addV('noun','question|質問,lesson|授業・レッスン,homework|宿題,library|図書館,station|駅,hospital|病院,museum|博物館,restaurant|レストラン,shop|店,town|町,country|国,world|世界,city|都市,room|部屋,kitchen|台所,morning|朝,evening|夕方・晩,week|週,month|月,year|年,birthday|誕生日,holiday|休日・祝日,vacation|休暇,weather|天気,season|季節,summer|夏,winter|冬,music|音楽,movie|映画,sport|スポーツ,news|ニュース・知らせ,story|物語,dream|夢,idea|考え・アイデア,problem|問題,example|例,language|言語,number|数・番号,history|歴史,math|数学,science|理科,subject|教科');
+addV('adj','happy|うれしい・幸せな,sad|悲しい,angry|怒った,tired|疲れた,hungry|おなかがすいた,busy|忙しい,difficult|難しい,easy|簡単な,interesting|おもしろい・興味深い,important|重要な,popular|人気のある,famous|有名な,beautiful|美しい,kind|親切な,strong|強い,quiet|静かな,noisy|うるさい,expensive|高価な,cheap|安い,new|新しい,old|古い・年とった,young|若い,long|長い,short|短い・背が低い,hot|暑い・熱い,cold|寒い・冷たい,warm|暖かい,cool|涼しい・かっこいい,always|いつも,usually|たいてい,often|よく・しばしば,sometimes|ときどき,never|決して〜ない,early|早い・早く,late|遅い・遅く,fast|速い・速く,slowly|ゆっくり,together|いっしょに,very|とても,also|〜もまた,already|すでに');
+addV('misc','what|何,when|いつ,where|どこ,who|だれ,why|なぜ,how|どのように,which|どちら・どれ,whose|だれの,in|〜の中に,on|〜の上に,at|〜に(場所・時),under|〜の下に,between|〜の間に,after|〜の後に,before|〜の前に,from|〜から,with|〜といっしょに,without|〜なしで,about|〜について,for|〜のために,because|なぜなら・〜なので,but|しかし,if|もし〜なら,so|だから・それで,than|〜より,or|または・それとも,and|そして');
+var VM={};V.forEach(function(x){VM[x[1]]=x;});
+
+var IRR=[];
+'go|went|行く,come|came|来る,see|saw|見える・見る,eat|ate|食べる,take|took|取る,make|made|作る,buy|bought|買う,have|had|持つ・食べる,get|got|手に入れる,give|gave|与える,know|knew|知っている,think|thought|思う,say|said|言う,tell|told|伝える,write|wrote|書く,read|read|読む,run|ran|走る,speak|spoke|話す,sit|sat|座る,stand|stood|立つ,swim|swam|泳ぐ,sleep|slept|眠る,meet|met|会う,bring|brought|持ってくる,teach|taught|教える,win|won|勝つ,lose|lost|負ける,drink|drank|飲む,begin|began|始める,forget|forgot|忘れる,find|found|見つける,leave|left|去る,feel|felt|感じる,keep|kept|保つ,do|did|する'.split(',').forEach(function(p){var x=p.split('|');IRR.push([x[0],x[1],x[2]]);});
+var IM={};IRR.forEach(function(x){IM[x[0]]=x;});
+
+var TOP=[
+{id:'be',name:'be動詞',icon:'🅱️',f:'<b>主語 ⇒ am / are / is</b><br>I ⇒ <u>am</u>　you・we・they・複数 ⇒ <u>are</u><br>he・she・it・単数 ⇒ <u>is</u><br>否定は be のあとに not、疑問は be を前に出す',ex:'I am a student. / Are you tired?'},
+{id:'gen',name:'一般動詞・三単現',icon:'🏃',f:'<b>he / she / it(三人称単数) + 動詞 ⇒ 動詞<u>s</u></b><br>play ⇒ play<u>s</u>　watch ⇒ watch<u>es</u><br>study ⇒ stud<u>ies</u>　have ⇒ <u>has</u>',ex:'He plays tennis. / She studies English.'},
+{id:'neg',name:'否定文・疑問文',icon:'❓',f:'<b>否定: do / does + not + 動詞の<u>原形</u></b><br><b>疑問: Do / Does + 主語 + 動詞の<u>原形</u>?</b><br>三単現(he, she, it)なら <u>does</u>。does のあとの動詞は s なし!',ex:'She does not play the piano. / Does Mika like music?'},
+{id:'prog',name:'現在進行形',icon:'▶️',f:'<b>be動詞(am/are/is) + 動詞<u>ing</u></b>　⇒ 「〜している」<br>run ⇒ runn<u>ing</u>　make ⇒ mak<u>ing</u>　study ⇒ study<u>ing</u>',ex:'I am reading a book now.'},
+{id:'past',name:'過去形',icon:'⏪',f:'<b>規則動詞: 動詞 + <u>ed</u></b>　play ⇒ played<br><b>不規則動詞: 形が変わる</b>　go ⇒ went<br>be動詞: am・is ⇒ <u>was</u>　are ⇒ <u>were</u><br>否定 <u>did not</u> + 原形　疑問 <u>Did</u> + 主語 + 原形?',ex:'I went to school. / Did you watch TV?'},
+{id:'fut',name:'未来の文',icon:'⏩',f:'<b>will + 動詞の原形</b>　/　<b>be going to + 動詞の原形</b><br>will のあとは be動詞も <u>be</u> になる<br>否定: will not (won\'t)',ex:'It will be sunny. / I am going to study.'},
+{id:'can',name:'助動詞',icon:'💪',f:'<b>can / must / should / may + 動詞の<u>原形</u></b><br>can=できる　must=しなければ　should=したほうがよい　May I ~?=〜してもいい?<br>主語が he/she でも s は<u>つかない</u>',ex:'She can play the piano. / May I use your pen?'},
+{id:'comp',name:'比較',icon:'⚖️',f:'<b>短い語: 〜<u>er</u> than / the 〜<u>est</u></b>　tall ⇒ taller ⇒ tallest<br><b>長い語: <u>more</u> 〜 than / the <u>most</u> 〜</b><br>good ⇒ better ⇒ best　as 〜 as = 同じくらい',ex:'Tom is taller than Ken. / the most interesting book'},
+{id:'to',name:'不定詞・動名詞',icon:'🔗',f:'<b>to + 原形</b>: want to / like to / 〜するために<br><b>動詞<u>ing</u></b>: enjoy / finish / stop のあと、前置詞のあと<br>enjoy <u>ing</u>(×to) / want <u>to</u>(×ing)',ex:'I want to be a doctor. / She enjoys listening to music.'},
+{id:'conj',name:'接続詞',icon:'🧷',f:'<b>because=〜なので　so=だから　but=しかし</b><br><b>if=もし〜なら　when=〜のとき　that=〜ということ</b><br>if / when のなかは未来のことでも<u>現在形</u>',ex:'If it is sunny tomorrow, we will go out.'},
+{id:'wh',name:'疑問詞・There is',icon:'🔍',f:'<b>what=何 when=いつ where=どこ who=だれ why=なぜ how=どう</b><br><b>There is + 単数 / There are + 複数</b>　⇒ 「〜がある」<br>How many + 複数名詞?(数) / How much?(量・値段)',ex:'There are three books on the desk.'}
+];
+var TM={};TOP.forEach(function(t){TM[t.id]=t;});
+
+var G=[];
+function g(t,q,c,a){G.push({t:t,q:q,c:c,a:a});}
+g('be','I ( ) a student.',['am','are','is','be'],0);
+g('be','My mother ( ) a nurse.',['am','are','is','be'],2);
+g('be','They ( ) from Canada.',['is','are','am','be'],1);
+g('be','Tom and I ( ) good friends.',['am','is','are','be'],2);
+g('be','( ) you tired? — Yes, I am.',['Am','Is','Are','Do'],2);
+g('be','This book ( ) not mine.',['am','are','is','do'],2);
+g('gen','He ( ) tennis every Sunday.',['play','plays','playing','played'],1);
+g('gen','My sister ( ) up at six.',['get','gets','getting','got'],1);
+g('gen','She ( ) English very hard.',['study','studys','studies','studyes'],2);
+g('gen','My father ( ) TV after dinner.',['watch','watchs','watches','watching'],2);
+g('gen','We ( ) in Tokyo.',['lives','live','living','lived'],1);
+g('gen','Ken ( ) a dog.',['have','haves','has','having'],2);
+g('neg','I ( ) not like natto.',['am','do','does','is'],1);
+g('neg','She ( ) not play the piano.',['do','does','is','are'],1);
+g('neg','( ) you have a pen?',['Are','Do','Does','Is'],1);
+g('neg','( ) Mika like music?',['Do','Is','Does','Are'],2);
+g('neg','He doesn\'t ( ) soccer.',['plays','play','playing','played'],1);
+g('neg','Does your brother ( ) in this town?',['live','lives','living','lived'],0);
+g('prog','I am ( ) a book now.',['read','reads','reading','readed'],2);
+g('prog','They are ( ) in the park.',['run','runing','running','runs'],2);
+g('prog','She is ( ) dinner.',['make','making','makeing','makes'],1);
+g('prog','( ) he sleeping now?',['Do','Does','Is','Are'],2);
+g('prog','We ( ) watching TV.',['is','am','are','do'],2);
+g('prog','The boys aren\'t ( ) soccer.',['play','plays','playing','played'],2);
+g('past','I ( ) to school yesterday.',['go','goes','went','gone'],2);
+g('past','She ( ) a cake last Sunday.',['make','makes','maked','made'],3);
+g('past','We ( ) tennis last week.',['play','played','plays','playing'],1);
+g('past','( ) you watch TV last night?',['Do','Did','Are','Were'],1);
+g('past','He didn\'t ( ) his homework.',['do','did','does','done'],0);
+g('past','They ( ) very tired yesterday.',['was','is','were','are'],2);
+g('past','I ( ) a movie yesterday.',['see','saw','seen','seeing'],1);
+g('fut','I ( ) visit Kyoto next week.',['will','am','do','did'],0);
+g('fut','It will ( ) sunny tomorrow.',['is','be','are','being'],1);
+g('fut','She is going ( ) study tonight.',['to','for','at','in'],0);
+g('fut','( ) it rain tomorrow? — No, it won\'t.',['Do','Will','Is','Does'],1);
+g('fut','We are going to ( ) soccer tomorrow.',['play','plays','playing','played'],0);
+g('fut','He will not ( ) late.',['is','be','are','was'],1);
+g('can','I ( ) swim fast.',['can','am','do','to'],0);
+g('can','She can ( ) the piano.',['plays','play','playing','played'],1);
+g('can','You ( ) study hard. (〜しなければならない)',['must','may','can','will'],0);
+g('can','( ) I use your pen? (〜してもいいですか)',['May','Must','Will','Do'],0);
+g('can','You ( ) go to bed now. (〜したほうがいい)',['should','shall','are','do'],0);
+g('can','He can\'t ( ) French.',['speaks','speak','speaking','spoke'],1);
+g('comp','Tom is ( ) than Ken. (背が高い)',['tall','taller','tallest','more tall'],1);
+g('comp','This is the ( ) book in the library. (おもしろい)',['more interesting','most interesting','interestinger','interesting'],1);
+g('comp','This bag is ( ) expensive than that one.',['more','most','much','many'],0);
+g('comp','Mt. Fuji is the ( ) mountain in Japan.',['high','higher','highest','most high'],2);
+g('comp','I like summer ( ) than winter.',['good','well','better','best'],2);
+g('comp','She is as ( ) as her mother. (背が高い)',['tall','taller','tallest','more tall'],0);
+g('to','I want ( ) a doctor.',['be','to be','being','am'],1);
+g('to','She enjoys ( ) to music.',['listen','to listen','listening','listens'],2);
+g('to','He likes ( ) books.',['read','reading','reads','readed'],1);
+g('to','I went to the library ( ) a book. (〜するために)',['read','to read','reading','reads'],1);
+g('to','Thank you for ( ) me.',['help','to help','helping','helps'],2);
+g('to','It is fun ( ) English.',['study','to study','studying','studies'],1);
+g('conj','I stayed home ( ) it was raining.',['because','but','if','so'],0);
+g('conj','( ) it is sunny tomorrow, we will go out.',['Because','If','So','But'],1);
+g('conj','I was tired, ( ) I went to bed early.',['because','but','so','if'],2);
+g('conj','I like soccer, ( ) my brother likes baseball.',['because','but','if','when'],1);
+g('conj','( ) I was a child, I lived in Osaka.',['When','Because','If','So'],0);
+g('conj','I think ( ) he is kind.',['that','because','so','but'],0);
+g('wh','There ( ) a cat under the table.',['are','is','am','be'],1);
+g('wh','There ( ) three books on the desk.',['is','are','am','be'],1);
+g('wh','How ( ) apples are there?',['much','many','long','old'],1);
+g('wh','( ) is your birthday? — March 3.',['Who','When','Where','Why'],0);
+g('wh','( ) do you live? — In Tokyo.',['What','When','Where','Who'],2);
+g('wh','( ) is that boy? — He is my brother.',['What','Who','Where','Which'],1);
+
+var SO=[
+['私は毎日テニスをします。','I play tennis every day.'],
+['彼女は英語を勉強しています。','She is studying English.'],
+['昨日、私は映画を見ました。','I saw a movie yesterday.'],
+['あなたは犬を飼っていますか。','Do you have a dog?'],
+['私は明日京都を訪れるつもりです。','I will visit Kyoto tomorrow.'],
+['彼はピアノを弾くことができます。','He can play the piano.'],
+['トムはケンより背が高いです。','Tom is taller than Ken.'],
+['私は医者になりたいです。','I want to be a doctor.'],
+['机の上に本が3冊あります。','There are three books on the desk.'],
+['彼女は昨夜テレビを見ませんでした。','She did not watch TV last night.'],
+['あなたはどこに住んでいますか。','Where do you live?'],
+['私は音楽を聞くのが好きです。','I like listening to music.'],
+['雨が降っていたので、私は家にいました。','I stayed home because it was raining.'],
+['窓を開けてもいいですか。','May I open the window?'],
+['彼は走っています。','He is running.'],
+['私の姉は料理が上手です。','My sister cooks very well.'],
+['私たちは昨日サッカーをしました。','We played soccer yesterday.'],
+['彼女はとても親切です。','She is very kind.'],
+['あなたの誕生日はいつですか。','When is your birthday?'],
+['もし明日晴れたら、公園に行きます。','If it is sunny tomorrow, I will go to the park.']
+];
+
+var FIGHTERS=[
+{n:'ニャン',e:'🐱',need:0},{n:'コン',e:'🦊',need:20},{n:'ウォル',e:'🐺',need:60},
+{n:'レオ',e:'🦁',need:120},{n:'ドラゴ',e:'🐲',need:200},{n:'ロボX',e:'🤖',need:320},
+{n:'インベ',e:'👾',need:480},{n:'ユニ',e:'🦄',need:700},{n:'キング',e:'👑',need:1000}
+];
+var ENEMIES=['🤖','👾','🦖','🐲','👹','👽'];
+
+/* ===== stages ===== */
+var STAGES=[];
+function addVocabStages(cat,label,icon){
+  var list=V.filter(function(x){return x[0]===cat;});
+  chunkEven(list,10).forEach(function(p,i){STAGES.push({id:'v_'+cat+'_'+i,grp:'vocab',cat:cat,name:label+' '+(i+1),icon:icon,items:p.map(function(x){return 'v:'+x[1];})});});
+}
+addVocabStages('verb','動詞','⚡');addVocabStages('noun','名詞','📦');addVocabStages('adj','形容詞・副詞','🎨');addVocabStages('misc','疑問詞・前置詞・接続詞','🔗');
+chunkEven(IRR,9).forEach(function(p,i){STAGES.push({id:'irr_'+i,grp:'irr',cat:'irr',name:'不規則動詞 '+(i+1),icon:'🧬',items:p.map(function(x){return 'i:'+x[0];})});});
+TOP.forEach(function(t){var ids=[];G.forEach(function(x,i){if(x.t===t.id)ids.push('g:'+i);});STAGES.push({id:'g_'+t.id,grp:'gram',cat:'gram',name:t.name,icon:t.icon,items:ids,topic:t.id});});
+chunkEven(SO.map(function(x,i){return 's:'+i;}),10).forEach(function(p,i){STAGES.push({id:'s_'+i,grp:'sort',cat:'sort',name:'英文ならべかえ '+(i+1),icon:'🧩',items:p});});
+var SM={};STAGES.forEach(function(s){SM[s.id]=s;});
+/* ===== 30-day plan ===== */
+var PLAN=[
+{t:'be動詞',n:['g_be','v_verb_0']},
+{t:'三単現と動詞',n:['g_gen','v_verb_1']},
+{t:'否定文・疑問文',n:['g_neg','v_verb_2']},
+{t:'現在進行形',n:['g_prog','v_verb_3']},
+{t:'過去形',n:['g_past','irr_0']},
+{t:'不規則動詞と名詞',n:['irr_1','v_noun_0']},
+{t:'1週目のふくしゅう',r:2},
+{t:'未来の文',n:['g_fut','irr_2']},
+{t:'助動詞',n:['g_can','irr_3']},
+{t:'比較',n:['g_comp','v_noun_1']},
+{t:'不定詞・動名詞',n:['g_to','v_noun_2']},
+{t:'接続詞',n:['g_conj','v_noun_3']},
+{t:'疑問詞・There is',n:['g_wh','v_noun_4']},
+{t:'2週目のふくしゅう',r:2},
+{t:'形容詞・副詞①と並べ替え',n:['v_adj_0','s_0']},
+{t:'形容詞・副詞②',n:['v_adj_1']},
+{t:'形容詞・副詞③',n:['v_adj_2']},
+{t:'形容詞・副詞④',n:['v_adj_3']},
+{t:'疑問詞・前置詞①',n:['v_misc_0']},
+{t:'疑問詞・前置詞②',n:['v_misc_1']},
+{t:'3週目のふくしゅう',r:2},
+{t:'前置詞・接続詞と並べ替え',n:['v_misc_2','s_1']},
+{t:'にがて克服①',w:2},{t:'にがて克服②',w:2},{t:'にがて克服③',w:2},{t:'にがて克服④',w:2},{t:'にがて克服⑤',w:2},{t:'にがて克服⑥',w:2},
+{t:'総ふくしゅう',r:3},
+{t:'ファイナルテスト',r:3}
+];
+function learnedStageIds(d){var seen={},out=[];for(var i=0;i<d-1&&i<PLAN.length;i++){(PLAN[i].n||[]).forEach(function(s){if(!seen[s]){seen[s]=1;out.push(s);}});}return out;}
+function learnedIds(d){var seen={},out=[];learnedStageIds(d).forEach(function(s){SM[s].items.forEach(function(id){if(!seen[id]){seen[id]=1;out.push(id);}});});return out;}
+function buildTasks(d){
+  var P=PLAN[d-1],t=[],i;
+  function T(o){o.att=0;o.done=false;t.push(o);}
+  if(d>1&&!P.r)T({k:'rev'});
+  (P.n||[]).forEach(function(id){T({k:'st',id:id});});
+  for(i=0;i<(P.r||0);i++)T({k:'rev'});
+  if(P.w){learnedStageIds(d).map(function(id){return {id:id,m:mastery(SM[id].items)};}).sort(function(a,b){return a.m-b.m;}).slice(0,P.w).forEach(function(x){T({k:'st',id:x.id});});}
+  return t;
+}
+var ALL=[];STAGES.forEach(function(s){s.items.forEach(function(id){ALL.push(id);});});
+var GROUPS=[
+ {n:'動詞',f:function(id){return id.charAt(0)==='v'&&VM[id.slice(2)][0]==='verb';}},
+ {n:'名詞',f:function(id){return id.charAt(0)==='v'&&VM[id.slice(2)][0]==='noun';}},
+ {n:'形容詞・副詞',f:function(id){return id.charAt(0)==='v'&&VM[id.slice(2)][0]==='adj';}},
+ {n:'疑問詞・前置詞など',f:function(id){return id.charAt(0)==='v'&&VM[id.slice(2)][0]==='misc';}},
+ {n:'不規則動詞',f:function(id){return id.charAt(0)==='i';}},
+ {n:'文法',f:function(id){return id.charAt(0)==='g';}},
+ {n:'並べ替え',f:function(id){return id.charAt(0)==='s';}}
+];
+
+/* ================= STATE ================= */
+function fresh(){return {v:1,xp:0,tr:0,coins:0,streak:0,last:'',fighter:0,items:{},stages:{},ans:0,cor:0,daily:{d:'',n:0,got:false},sound:true,updated:0,battle:null,plan:null,write:false};}
+var S=fresh();
+function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&o.v)S=Object.assign(fresh(),o);}}catch(e){}}
+function ymd(d){d=d||new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+function today(){return ymd();}
+function yesterday(){var d=new Date();d.setDate(d.getDate()-1);return ymd(d);}
+function getI(id){return S.items[id]||[0,0,0,0];}
+function lvl(xp){return Math.floor(Math.sqrt(xp/50))+1;}
+function mastery(ids){if(!ids.length)return 0;var s=0;ids.forEach(function(id){s+=getI(id)[0];});return s/(ids.length*4);}
+function starsOf(m){return m>=0.85?3:m>=0.6?2:m>=0.3?1:0;}
+function starsHtml(n){var h='<span class="stars">';for(var i=0;i<3;i++)h+=i<n?'★':'<span class="off">★</span>';return h+'</span>';}
+function dailyN(){return S.daily&&S.daily.d===today()?S.daily.n:0;}
+
+/* ===== cloud sync (best effort) + local save ===== */
+var cloud={doc:null,state:'local',timer:null,busy:false,dirty:false};
+function save(){S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}scheduleSync();}
+function scheduleSync(){if(!cloud.doc)return;cloud.dirty=true;if(cloud.timer)clearTimeout(cloud.timer);cloud.timer=setTimeout(pushCloud,2000);}
+function pushCloud(){
+  if(!cloud.doc||cloud.busy||!cloud.dirty)return;
+  cloud.busy=true;cloud.dirty=false;
+  var snap=JSON.stringify(S),up=S.updated;
+  cloud.doc.set({json:snap,updated:up}).then(function(){cloud.busy=false;cloud.state='cloud';if(cloud.dirty)pushCloud();else if(view==='settings')render();},function(){cloud.busy=false;cloud.state='local';});
+}
+function initCloud(){
+  try{
+    if(typeof claude==='undefined'||!claude.use)return;
+    var t=new Promise(function(res){setTimeout(function(){res('timeout');},10000);});
+    var job=Promise.all([claude.use('db'),claude.use('user')]).then(function(r){
+      var db=r[0],user=r[1];if(!db||!user)return null;
+      return user.id().then(function(id){
+        if(!id)return null;
+        cloud.doc=db.doc('data/users/'+id+'/progress');
+        return cloud.doc.get().then(function(snap){
+          if(snap.exists){
+            var d=snap.data();
+            if(d&&d.json){try{var rs=JSON.parse(d.json);if((rs.updated||0)>(S.updated||0)){S=Object.assign(fresh(),rs);try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}if(view==='home'||view==='stages')render();}else if((rs.updated||0)<(S.updated||0)){cloud.dirty=true;}}catch(e){}}
+          }else if(S.updated){cloud.dirty=true;}
+          cloud.state='cloud';
+          if(cloud.dirty)pushCloud();
+          if(view==='settings')render();
+        });
+      });
+    });
+    Promise.race([job,t]).catch(function(){});
+  }catch(e){}
+}
+
+/* ================= SOUND / SPEECH ================= */
+var actx=null;
+function unlockAudio(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();}catch(e){}}
+function beep(ok){
+  if(!S.sound)return;
+  try{
+    unlockAudio();
+    var o=actx.createOscillator(),gn=actx.createGain();o.connect(gn);gn.connect(actx.destination);
+    o.type='square';var t=actx.currentTime;
+    if(ok){o.frequency.setValueAtTime(660,t);o.frequency.setValueAtTime(990,t+.09);}
+    else{o.frequency.setValueAtTime(220,t);o.frequency.setValueAtTime(160,t+.12);}
+    gn.gain.setValueAtTime(.06,t);gn.gain.exponentialRampToValueAtTime(.001,t+.28);
+    o.start(t);o.stop(t+.3);
+  }catch(e){}
+}
+var ttsFn=null;
+function initTts(){try{if(typeof claude==='undefined'||!claude.use)return;claude.use('tts').then(function(t){if(t)ttsFn=t;}).catch(function(){});}catch(e){}}
+function speakFallback(t){try{var u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.9;window.speechSynthesis.cancel();window.speechSynthesis.speak(u);}catch(e){}}
+function speak(t){
+  if(ttsFn){try{ttsFn.speak(t,{language:'en',rate:.9}).catch(function(e){if(!e||e.code!=='not_granted'&&e.code!=='stopped')speakFallback(t);});return;}catch(e){}}
+  speakFallback(t);
+}
+
+/* ================= QUESTIONS ================= */
+function mk(o,opts){o.choices=shuffle(opts.map(function(t,i){return {t:t,ok:i===0};}));o.ans=0;o.choices.forEach(function(c,i){if(c.ok)o.ans=i;});return o;}
+function labelOf(id){
+  var k=id.charAt(0),key=id.slice(2);
+  if(k==='v'){var v=VM[key];return v[1]+'  ('+v[2]+')';}
+  if(k==='i'){var x=IM[key];return x[0]+' → '+x[1]+'  ('+x[2]+')';}
+  if(k==='g'){var q=G[+key];return q.q.replace('( )',q.c[q.a]);}
+  if(k==='s'){return SO[+key][1];}
+  return id;
+}
+function makeQ(id){
+  var k=id.charAt(0),key=id.slice(2),q;
+  if(k==='v'){
+    var it=VM[key],ds=shuffle(V.filter(function(x){return x[0]===it[0]&&x[1]!==it[1];})).slice(0,3);
+    if(S.write){q={kind:'write',prompt:it[2],speak:it[1],sub:'英語を指で書こう ✍️',answer:it[1],exp:'<b>'+esc(it[2])+'</b> = <b>'+esc(it[1])+'</b>'};}
+    else if(rnd(2)===0){q=mk({kind:'choice',prompt:it[1],speak:it[1],sub:'どんな意味?',exp:'<b>'+esc(it[1])+'</b> = '+esc(it[2])},[it[2]].concat(ds.map(function(x){return x[2];})));}
+    else{q=mk({kind:'choice',prompt:it[2],sub:'英語でいうと?',exp:'<b>'+esc(it[2])+'</b> = '+esc(it[1])},[it[1]].concat(ds.map(function(x){return x[1];})));}
+  }else if(k==='i'){
+    var ir=IM[key];
+    if(S.write){q={kind:'write',prompt:ir[0]+' の過去形',speak:ir[0],sub:'指で書こう ✍️ ('+ir[2]+')',answer:ir[1],exp:'<b>'+esc(ir[0])+'</b> ⇒ <b>'+esc(ir[1])+'</b>(不規則動詞)'};}
+    else if(ir[0]===ir[1]||rnd(10)<7){
+      var bad=ir[0]+(ir[0].slice(-1)==='e'?'d':'ed');
+      var pool=shuffle(IRR.filter(function(x){return x[1]!==ir[1]&&x[1]!==bad;})).slice(0,2).map(function(x){return x[1];});
+      q=mk({kind:'choice',prompt:ir[0],speak:ir[0],sub:'過去形は?  ('+ir[2]+')',exp:'<b>'+esc(ir[0])+'</b> ⇒ <b>'+esc(ir[1])+'</b>(不規則動詞)'},[ir[1],bad].concat(pool));
+    }else{
+      var ds2=shuffle(IRR.filter(function(x){return x[0]!==ir[0]&&x[0]!==ir[1];})).slice(0,3).map(function(x){return x[0];});
+      q=mk({kind:'choice',prompt:ir[1],speak:ir[1],sub:'もとの形(原形)は?',exp:'<b>'+esc(ir[1])+'</b> は <b>'+esc(ir[0])+'</b> の過去形'},[ir[0]].concat(ds2));
+    }
+  }else if(k==='g'){
+    var gq=G[+key],t=TM[gq.t];
+    var opts=[gq.c[gq.a]];gq.c.forEach(function(c,i){if(i!==gq.a)opts.push(c);});
+    q=mk({kind:'choice',gram:true,sent:gq.q,sub:'( ) に入るのは?',exp:'<b>答え:</b> '+esc(gq.q.replace('( )',gq.c[gq.a]))+'<br><span class="formula">【'+esc(t.name)+'の公式】</span><br>'+t.f},opts);
+  }else{
+    var so=SO[+key],tiles=so[1].split(' '),sh=tiles,n=0;
+    do{sh=shuffle(tiles);n++;}while(sh.join(' ')===so[1]&&n<8);
+    q={kind:'sort',ja:so[0],tiles:sh,answer:so[1]};
+  }
+  if(k==='v')q.say=VM[key][1];
+  else if(k==='i'){var ir2=IM[key];q.say=(q.kind==='write')?q.answer:(q.sub.indexOf('過去形')>=0?ir2[1]:ir2[0]);}
+  q.id=id;return q;
+}
+function weight(id){
+  var it=getI(id),b=it[0],w=[10,6,3,1.5,.6][b];
+  if(it[1]+it[2]===0)w=8;
+  if(it[2]>0&&b<=1)w*=1.5;
+  if(id.charAt(0)==='g'||id.charAt(0)==='s')w*=1.6;
+  return w;
+}
+function pickWeighted(pool,n){
+  var out=[],p=pool.slice();
+  while(out.length<n&&p.length){
+    var tot=0,ws=p.map(function(id){var w=weight(id);tot+=w;return w;}),r=Math.random()*tot,i=0;
+    while(i<p.length-1&&r>ws[i]){r-=ws[i];i++;}
+    out.push(p[i]);p.splice(i,1);
+  }
+  return out;
+}
+function weakPool(){return ALL.filter(function(id){var it=getI(id);return it[2]>0&&it[0]<=2;});}
+
+/* ================= BATTLE ================= */
+var view='home',tab='vocab',B=null,tok=0,quitAsk=false,resetStep=0,msg='',pendingTask=null;
+function startBattle(mode,stageId){
+  var pool,title,n=10;
+  if(mode==='stage'){var st=SM[stageId];pool=st.items;title=st.name;n=Math.min(10,pool.length);}
+  else if(mode==='weak'){pool=weakPool();title='弱点特訓';n=Math.min(10,pool.length);}
+  else if(mode==='rev'){pool=learnedIds(S.plan?S.plan.cur:1);if(!pool.length)pool=ALL;title='ふくしゅうバトル';n=Math.min(10,pool.length);}
+  else{pool=ALL;title='フリーバトル';}
+  var ids=mode==='stage'&&pool.length<=10?shuffle(pool):pickWeighted(pool,n);
+  tok++;
+  B={mode:mode,stageId:stageId||null,title:title,ids:ids,n:ids.length,i:0,hearts:5,combo:0,maxCombo:0,ehpMax:ids.length*20,ehp:ids.length*20,correct:0,done:0,results:[],phase:'ask',last:null,q:makeQ(ids[0]),sel:[],enemy:ENEMIES[rnd(ENEMIES.length)],quitted:false,planTask:(pendingTask==null?null:pendingTask)};
+  pendingTask=null;
+  view='battle';quitAsk=false;persistBattle();save();render();
+}
+function damageFor(c){return 10+5*(c-1);}
+function persistBattle(){
+  if(!B){S.battle=null;return;}
+  S.battle={mode:B.mode,stageId:B.stageId,title:B.title,ids:B.ids.slice(),n:B.n,i:(B.phase==='fb'?B.i+1:B.i),hearts:B.hearts,combo:B.combo,maxCombo:B.maxCombo,ehpMax:B.ehpMax,ehp:B.ehp,correct:B.correct,done:B.done,results:B.results.slice(),enemy:B.enemy,planTask:B.planTask};
+}
+function updateItem(id,ok){
+  var it=getI(id).slice();
+  if(ok){it[0]=Math.min(4,it[0]+1);it[1]++;}else{it[0]=Math.max(0,it[0]-2);it[2]++;}
+  it[3]=Date.now();S.items[id]=it;S.ans++;if(ok)S.cor++;
+}
+function saveInk(){var c=document.getElementById('ink');if(c&&B)B.ink=c.toDataURL();}
+function setupInk(){
+  var c=document.getElementById('ink');if(!c)return;
+  var dpr=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;
+  c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);
+  var x=c.getContext('2d');x.scale(dpr,dpr);x.lineWidth=5;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#1d1650';x.fillStyle='#1d1650';
+  if(B&&B.ink){var im=new Image();im.onload=function(){x.drawImage(im,0,0,w,h);};im.src=B.ink;}
+  var drawing=false,lx=0,ly=0;
+  function pos(e){var r=c.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];}
+  c.addEventListener('pointerdown',function(e){drawing=true;var p=pos(e);lx=p[0];ly=p[1];try{c.setPointerCapture(e.pointerId);}catch(_){}x.beginPath();x.arc(lx,ly,2.5,0,6.3);x.fill();e.preventDefault();});
+  c.addEventListener('pointermove',function(e){if(!drawing)return;var p=pos(e);x.beginPath();x.moveTo(lx,ly);x.lineTo(p[0],p[1]);x.stroke();lx=p[0];ly=p[1];e.preventDefault();});
+  ['pointerup','pointercancel'].forEach(function(n){c.addEventListener(n,function(){drawing=false;});});
+}
+var sampleFn=null,sampleImg=false;
+function initSample(){
+  try{
+    if(typeof claude==='undefined'||!claude.use)return;
+    claude.use('sample').then(function(s){
+      if(!s)return;sampleFn=s;
+      if(s.limits)s.limits().then(function(l){
+        sampleImg=!!(l&&l.images);
+        if(sampleImg&&view==='battle'&&B&&B.q&&B.q.kind==='write'&&B.phase==='ask'&&!B.judging){saveInk();render();}
+      }).catch(function(){});
+    }).catch(function(){});
+  }catch(e){}
+}
+var jq=Promise.resolve();
+function setCellUI(i){
+  var el=document.querySelector('.cell[data-i="'+i+'"]');if(!el||!B||!B.cells)return;
+  var c=B.cells[i];el.className='cell'+(c.st?' '+c.st:'');
+  var rd=el.querySelector('.rd');rd.textContent=c.st==='chk'?'…':(c.st==='ng'?(c.read||'?')+' ⭕?':(c.st==='ok'?'✓':''));
+}
+function clearCell(i){
+  var cv=document.querySelector('canvas.cc[data-i="'+i+'"]');
+  if(cv){var x=cv.getContext('2d');x.save();x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv.width,cv.height);x.restore();}
+  if(B&&B.cells){var o=B.cells[i];B.cells[i]={st:'',read:'',ver:((o&&o.ver)||0)+1,ink:null};setCellUI(i);}
+}
+function saveCells(){
+  if(!B||!B.cells)return;
+  document.querySelectorAll('canvas.cc').forEach(function(cv){var i=+cv.getAttribute('data-i');if(B.cells[i])B.cells[i].ink=cv.toDataURL();});
+}
+function setupCells(){
+  var cvs=document.querySelectorAll('canvas.cc');if(!cvs.length||!B||!B.cells)return;
+  var dpr=window.devicePixelRatio||1;
+  cvs.forEach(function(cv){
+    var i=+cv.getAttribute('data-i'),w=cv.clientWidth,h=cv.clientHeight;
+    cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+    var x=cv.getContext('2d');x.scale(dpr,dpr);x.lineWidth=4;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#1d1650';x.fillStyle='#1d1650';
+    var c=B.cells[i];
+    if(c.ink){var im=new Image();im.onload=function(){x.drawImage(im,0,0,w,h);};im.src=c.ink;}
+    setCellUI(i);
+    var drawing=false,lx=0,ly=0;
+    function pos(e){var r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];}
+    cv.addEventListener('pointerdown',function(e){
+      if(!B||!B.cells||B.phase!=='ask')return;
+      var cc=B.cells[i];
+      if(cc.st==='ok'){return;}
+      if(cc.st==='ng'||cc.st==='chk'){clearCell(i);}
+      if(cc.timer)clearTimeout(B.cells[i].timer);
+      drawing=true;var p=pos(e);lx=p[0];ly=p[1];try{cv.setPointerCapture(e.pointerId);}catch(_){}
+      x.beginPath();x.arc(lx,ly,2,0,6.3);x.fill();e.preventDefault();
+    });
+    cv.addEventListener('pointermove',function(e){if(!drawing)return;var p=pos(e);x.beginPath();x.moveTo(lx,ly);x.lineTo(p[0],p[1]);x.stroke();lx=p[0];ly=p[1];e.preventDefault();});
+    function up(){
+      if(!drawing)return;drawing=false;
+      if(!B||!B.cells)return;var cc=B.cells[i];
+      clearTimeout(cc.timer);
+      cc.timer=setTimeout(function(){judgeCell(i);},1000);
+    }
+    cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  });
+}
+function judgeCell(i){
+  var cv=document.querySelector('canvas.cc[data-i="'+i+'"]');
+  if(!cv||!B||!B.cells||B.phase!=='ask'||!sampleFn)return;
+  var cell=B.cells[i];if(!cell||cell.st==='ok'||cell.st==='chk')return;
+  var d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data,n=0;
+  for(var k=3;k<d.length;k+=4){if(d[k]>0){n++;if(n>25)break;}}
+  if(n<=25)return;
+  var t=document.createElement('canvas');t.width=cv.width;t.height=cv.height;
+  var tx=t.getContext('2d');tx.fillStyle='#fff';tx.fillRect(0,0,t.width,t.height);tx.drawImage(cv,0,0);
+  var my=B,q=B.q,exp=q.answer.charAt(i),ver=cell.ver=(cell.ver||0)+1;
+  cell.st='chk';setCellUI(i);
+  var prompt='The image is one square box with ONE handwritten letter by a child (dark ink on white), most likely a lowercase English letter. '
+   +'Be generous and encouraging: children\'s handwriting is messy, so ignore wobbly or unfinished strokes, odd proportions, size, slant, upper/lower case and any style. '
+   +'The letter the child is trying to write is "'+exp+'". Set ok to true if the drawing could reasonably be read as "'+exp+'" (including a sloppy or ambiguous version, e.g. a/o, u/v, n/h, r/v, e/c). '
+   +'Set ok to false only if it is clearly a different letter or nothing recognizable. '
+   +'Reply with only JSON: {"read":"<the letter you see, or ? if unreadable>","ok":true or false}.';
+  jq=jq.then(function(){
+    if(B!==my||my.cells[i].ver!==ver)return;
+    return new Promise(function(res){t.toBlob(res,'image/png');}).then(function(blob){
+      if(!blob)throw {code:'blob'};
+      return sampleFn.json(prompt,{images:[blob],modelTier:'quick',cache:false});
+    }).then(function(r){
+      if(B!==my||my.cells[i].ver!==ver)return;
+      var ok=!!(r&&r.ok===true),rd=String((r&&r.read)||'?').replace(/[^A-Za-z?]/g,'').slice(0,1)||'?';
+      my.cells[i].st=ok?'ok':'ng';my.cells[i].read=rd;
+      if(!ok)my.cellMiss=(my.cellMiss||0)+1;
+      beep(ok);setCellUI(i);checkDone();
+    }).catch(function(e){
+      if(B!==my||my.cells[i].ver!==ver)return;
+      my.cells[i].st='';setCellUI(i);
+      var nt=document.getElementById('cnote');
+      my.err=(e&&e.code==='not_granted')?'Claudeの使用が許可されていません':'判定できませんでした。もう一度書くか「こたえを見る」を押してね';
+      var el=document.querySelector('.cells + .note');if(el)el.textContent=my.err;
+    });
+  });
+}
+function checkDone(){
+  if(!B||!B.cells||B.phase!=='ask')return;
+  var all=B.cells.every(function(c){return c.st==='ok';});
+  if(!all)return;
+  var miss=B.cellMiss||0;
+  B.note=miss===0?'':(miss<=2?'まちがえたところも直せたからOK!':'まちがいが多かったから、もう一回出るよ');
+  var okAll=miss<=2;
+  setTimeout(function(){if(B&&B.phase==='ask'&&B.cells)submit(okAll,-1);},500);
+}
+function submit(ok,pickedIdx){
+  if(!B||B.phase!=='ask')return;
+  var q=B.q,dmg=0;
+  if(q.kind==='write')saveInk();
+  updateItem(q.id,ok);B.done++;
+  if(ok){B.correct++;B.combo++;if(B.combo>B.maxCombo)B.maxCombo=B.combo;dmg=damageFor(B.combo);B.ehp=Math.max(0,B.ehp-dmg);}
+  else{B.combo=0;B.hearts--;B.results.push(q.id);}
+  beep(ok);
+  if(S.sound&&q.say)speak(q.say);
+  B.phase='fb';B.last={ok:ok,dmg:dmg,pick:pickedIdx};
+  persistBattle();save();render();
+  if(ok){var my=tok,b=B;setTimeout(function(){if(my===tok&&B===b&&B.phase==='fb')advance();},q.gram||q.kind==='sort'?1700:950);}
+}
+function advance(){
+  if(!B)return;
+  B.i++;
+  if(B.hearts<=0||B.i>=B.n){finishBattle();return;}
+  B.q=makeQ(B.ids[B.i]);B.sel=[];B.phase='ask';B.last=null;B.ink=null;B.reveal=false;B.judging=false;B.note='';B.cells=null;B.cellMiss=0;persistBattle();save();render();
+}
+function touchStreak(){
+  var t=today();if(S.last===t)return;
+  S.streak=(S.last===yesterday())?S.streak+1:1;S.last=t;
+}
+function finishBattle(){
+  var n=B.n,cor=B.correct,win=(cor/n>=0.7&&B.hearts>0),ko=B.ehp<=0,perfect=(cor===n);
+  var xp=cor*10+(win?20:0)+(ko?10:0),tr=win?(8+(perfect?4:0)):(cor/n>=0.5?2:0),coins=cor*2;
+  touchStreak();
+  var d=S.daily;if(!d||d.d!==today())d=S.daily={d:today(),n:0,got:false};
+  d.n+=B.done;var bonus=false;if(d.n>=20&&!d.got){d.got=true;coins+=20;bonus=true;}
+  var oldTr=S.tr,oldLv=lvl(S.xp);
+  S.xp+=xp;S.tr+=tr;S.coins+=coins;
+  if(B.stageId){var r=S.stages[B.stageId]||{plays:0,best:0};r.plays++;if(cor/n>r.best)r.best=cor/n;S.stages[B.stageId]=r;}
+  var unlocked=FIGHTERS.filter(function(f){return f.need>oldTr&&f.need<=S.tr;});
+  B.res={win:win,ko:ko,perfect:perfect,xp:xp,tr:tr,coins:coins,bonus:bonus,unlocked:unlocked,lvUp:lvl(S.xp)>oldLv,lv:lvl(S.xp)};
+  if(B.planTask!=null&&S.plan&&S.plan.tasks[B.planTask]){
+    var tk=S.plan.tasks[B.planTask];tk.att=(tk.att||0)+1;if(win||tk.att>=2)tk.done=true;
+    if(S.plan.tasks.every(function(x){return x.done;})&&!(S.plan.log[S.plan.cur])){
+      S.plan.log[S.plan.cur]=today();S.plan.doneDate=today();B.res.dayDone=true;
+      if(S.plan.cur>=PLAN.length)S.plan.fin=true;
+    }
+  }
+  S.battle=null;save();view='result';tok++;render();
+}
+
+/* ================= PLAN ================= */
+function planStart(){S.plan={start:today(),cur:1,base:Math.round(mastery(ALL)*100),tasks:buildTasks(1),doneDate:'',log:{},fin:false};save();}
+function planTick(){
+  var p=S.plan;if(!p||p.fin)return;
+  if(p.doneDate&&p.doneDate!==today()&&p.tasks.every(function(t){return t.done;})){
+    p.cur++;p.tasks=buildTasks(p.cur);p.doneDate='';save();
+  }
+}
+function planDone(){var p=S.plan;return p?p.tasks.filter(function(t){return t.done;}).length:0;}
+
+/* ================= RENDER ================= */
+var app=document.getElementById('app');
+function render(){
+  planTick();
+  if(view==='battle')saveCells();
+  if(view==='battle'&&B&&B.q&&B.q.kind==='write'&&B.phase==='ask'&&sampleFn&&sampleImg&&!B.cells){B.cells=B.q.answer.split('').map(function(){return {st:'',read:'',ver:0,ink:null};});B.cellMiss=0;}
+  var h='';
+  if(view==='home')h=vHome();
+  else if(view==='stages')h=vStages();
+  else if(view==='battle')h=vBattle();
+  else if(view==='result')h=vResult();
+  else if(view==='book')h=vBook();
+  else if(view==='records')h=vRecords();
+  else if(view==='fighters')h=vFighters();
+  else if(view==='settings')h=vSettings();
+  else if(view==='plan')h=vPlan();
+  app.innerHTML=h;
+  if(view==='battle'){setupInk();setupCells();}
+  if(view!=='battle')window.scrollTo(0,0);
+}
+function writeSwitch(){return '<div class="card flat wsw"><div>✍️ 指で書いて覚える<div class="muted">単語・不規則動詞が「書き取り」になるよ</div></div><button class="sw'+(S.write?' on':'')+'" data-act="togglewrite">'+(S.write?'ON':'OFF')+'</button></div>';}
+function head(title){return '<div class="top"><button class="back" data-act="home">‹ もどる</button><h2>'+title+'</h2></div>';}
+
+function vHome(){
+  var f=FIGHTERS[S.fighter]||FIGHTERS[0],L=lvl(S.xp),lo=50*(L-1)*(L-1),hi=50*L*L,pc=Math.round((S.xp-lo)/(hi-lo)*100);
+  var dn=Math.min(20,dailyN()),weak=weakPool().length,total=Math.round(mastery(ALL)*100);
+  var next=FIGHTERS.filter(function(x){return x.need>S.tr;})[0];
+  var h='<div class="card"><div class="hero"><div class="avatar">'+f.e+'</div><div style="flex:1;min-width:0"><div style="font-size:20px">'+esc(f.n)+'</div><div class="num" style="font-size:22px;color:#ffd23f">Lv.'+L+'</div>'
+   +'<div class="bar xp" style="margin-top:4px"><i style="width:'+pc+'%"></i></div><div class="formula">Lv = ⌊√(XP ÷ 50)⌋ + 1　XP '+S.xp+' / '+hi+'</div></div></div>'
+   +'<div class="chips"><span class="chip">🏆 '+S.tr+'</span><span class="chip">🪙 '+S.coins+'</span><span class="chip">🔥 '+S.streak+'日れんぞく</span></div>'
+   +(next?'<div class="muted" style="margin-top:8px">次のファイター「'+esc(next.n)+'」まで あと 🏆'+(next.need-S.tr)+'</div>':'')+'</div>';
+  h+='<div class="card flat"><div style="display:flex;justify-content:space-between"><span>📅 今日のノルマ</span><span class="num">'+dn+' / 20</span></div><div class="bar" style="margin-top:6px"><i style="width:'+(dn*5)+'%"></i></div><div class="muted" style="margin-top:4px">'+(dn>=20?'クリア! すごい!':'20問やると コイン+20')+'</div></div>';
+  if(S.battle&&S.battle.ids)h+='<button class="btn g" data-act="resume" style="font-size:20px;padding:16px 10px;margin-bottom:12px">▶ つづきから ('+esc(S.battle.title)+' '+Math.min(S.battle.i+1,S.battle.n)+'/'+S.battle.n+'問目)</button>';
+  var p=S.plan;
+  if(!p)h+='<button class="btn p" data-act="plan" style="font-size:20px;padding:18px 10px">📅 30日プログラムをはじめる</button><div class="muted" style="text-align:center;margin:6px 0 12px">1日15分・順番にやれば1か月で中1〜中2を一周できるよ</div>';
+  else if(p.fin)h+='<button class="btn p" data-act="plan" style="font-size:20px;padding:18px 10px">🎓 30日プログラム かんそう!</button><div style="height:12px"></div>';
+  else{var allDone=p.tasks.every(function(t){return t.done;});
+    h+='<button class="btn p" data-act="plan" style="font-size:20px;padding:16px 10px">📅 Day '+p.cur+'「'+esc(PLAN[p.cur-1].t)+'」<br><span style="font-size:14px">'+(allDone?'今日のミッション かんりょう! ✅':'ミッション '+planDone()+' / '+p.tasks.length+' ▶')+'</span></button><div style="height:12px"></div>';}
+  h+='<button class="btn d" data-act="daily" style="font-size:18px;padding:14px 10px">⚔️ フリーバトル(おまかせ10問)</button><div class="muted" style="text-align:center;margin:6px 0 12px">全部の中から、にがてが多めに出るよ</div>';
+  h+='<div class="row"><button class="btn p" data-act="stages">🗺️ ステージ</button><button class="btn g" data-act="weak"'+(weak<5?' disabled':'')+'>🎯 弱点特訓</button></div>';
+  if(weak<5)h+='<div class="muted" style="text-align:center;margin-top:6px">弱点特訓は、まちがいがたまると使えるよ</div>';
+  h+='<div class="grid2" style="margin-top:12px"><button class="btn d sm" data-act="book">📐 公式ずかん</button><button class="btn d sm" data-act="records">📊 きろく('+total+'%)</button><button class="btn d sm" data-act="fighters">🧑‍🎤 ファイター</button><button class="btn d sm" data-act="settings">⚙️ せってい・保存</button></div>';
+  return h;
+}
+
+function vStages(){
+  var tabs=[['vocab','たんご'],['irr','ふきそく動詞'],['gram','ぶんぽう'],['sort','ならべかえ']];
+  var h=head('🗺️ ステージ')+writeSwitch()+'<div class="tabs">'+tabs.map(function(t){return '<button class="tab'+(tab===t[0]?' on':'')+'" data-act="tab" data-v="'+t[0]+'">'+t[1]+'</button>';}).join('')+'</div>';
+  var list=STAGES.filter(function(s){return s.grp===tab;}),recId=null,rm=2;
+  list.forEach(function(s){var m=mastery(s.items);if(m<rm){rm=m;recId=s.id;}});
+  list.forEach(function(s){
+    var m=mastery(s.items),p=Math.round(m*100),rec=(s.id===recId&&m<0.85);
+    h+='<div class="stage'+(rec?' rec':'')+'" data-act="play" data-id="'+s.id+'"><div class="ic">'+s.icon+'</div><div class="tx"><div>'+esc(s.name)+(rec?' <span class="chip" style="font-size:11px;padding:1px 8px">おすすめ</span>':'')+'</div><div class="bar" style="margin:5px 0 3px;height:10px"><i style="width:'+p+'%"></i></div><div class="muted">'+s.items.length+'問 ・ マスター度 '+p+'%</div></div>'+starsHtml(starsOf(m))+'</div>';
+  });
+  return h;
+}
+
+function vPlan(){
+  var p=S.plan,h=head('📅 30日プログラム');
+  if(!p){
+    return h+'<div class="card"><div style="font-size:19px;margin-bottom:8px">1か月で中1〜中2を一周!</div><div class="ft">'
+      +'・1日 <b>15分ほど</b>(バトル2〜3回)<br>・<b>文法 → 単語 → 不規則動詞</b>の順に、1日ひとテーマ<br>・毎日、前の日までの<b>ふくしゅう</b>つき<br>・7日ごとに<b>ふくしゅうデー</b><br>・22日目からは、にがてなステージを自動で選んで<b>集中ふくしゅう</b><br>・最終日は<b>ファイナルテスト</b>で、成長をチェック</div>'
+      +'<div class="note" style="margin-top:8px">1日の分が終わったら、次の日(カレンダー)に次のミッションが開きます。休んだ日があっても、そのまま続きからでOK。</div></div><button class="btn" data-act="planstart">はじめる!</button>';
+  }
+  var now=Math.round(mastery(ALL)*100);
+  h+='<div class="card flat"><div style="display:flex;justify-content:space-between"><span>全体のマスター度</span><span class="num">'+p.base+'% → '+now+'%</span></div><div class="bar" style="margin-top:6px"><i style="width:'+now+'%"></i></div></div>';
+  h+=writeSwitch()+'<div class="dgrid">';
+  for(var d=1;d<=PLAN.length;d++){var dn=!!p.log[d],cur=(d===p.cur&&!p.fin),rv=!!(PLAN[d-1].r||PLAN[d-1].w);h+='<div class="dcell'+(dn?' done':'')+(cur?' cur':'')+(rv?' rv':'')+'">'+(dn?'✅':d)+'</div>';}
+  h+='</div><div class="muted">✅=できた日 ／ 黄色=いまの日</div>';
+  if(p.fin){
+    return h+'<div class="card" style="text-align:center;border-color:#ffd23f"><div style="font-size:60px">🎓</div><div class="big-title" style="font-size:26px">30日かんそう!</div><div style="margin-top:8px">マスター度 <span class="num">'+p.base+'%</span> → <span class="num">'+now+'%</span></div><div class="note" style="margin-top:8px">ここからは「ステージ」「弱点特訓」「フリーバトル」で、のこったにがてをつぶそう。</div></div>';
+  }
+  var P=PLAN[p.cur-1],allDone=p.tasks.every(function(t){return t.done;});
+  h+='<div class="card"><div style="font-size:20px">Day '+p.cur+'「'+esc(P.t)+'」</div><div class="muted" style="margin-bottom:6px">'+(P.w?'にがてなステージを自動で選んだよ':P.r?'これまでの内容から出るよ':'新しい内容＋ふくしゅう')+'</div>';
+  p.tasks.forEach(function(t,i){
+    var lab=t.k==='rev'?'🔁 ふくしゅうバトル':(SM[t.id].icon+' '+SM[t.id].name);
+    h+='<div class="stage" data-act="ptask" data-i="'+i+'"><div class="tx">'+esc(lab)+'<div class="muted">'+(t.k==='rev'?'これまでの内容から10問':SM[t.id].items.length+'問')+(t.att&&!t.done?' ・ もう1回で合格あつかい':'')+'</div></div><div style="font-size:24px">'+(t.done?'✅':'▶')+'</div></div>';
+  });
+  h+='</div>';
+  if(allDone){var nx=PLAN[p.cur]?PLAN[p.cur].t:'';h+='<div class="fb ok">🎉 今日のミッション かんりょう!<br>'+(p.cur<PLAN.length?'つづきは明日。 Day '+(p.cur+1)+'「'+esc(nx)+'」':'')+'</div>';}
+  h+='<div class="note">ミッションは、バトルで7割以上せいかいすると ✅。2回挑戦すれば ✅ になるよ。</div>';
+  return h;
+}
+
+function hearts(n){var s='';for(var i=0;i<5;i++)s+=i<n?'❤️':'🖤';return s;}
+function vBattle(){
+  var q=B.q,fb=B.phase==='fb',L=B.last,pc=Math.round(B.ehp/B.ehpMax*100);
+  var h='<div class="bt-top"><button class="back" data-act="quit">✕</button><div class="hearts">'+hearts(B.hearts)+'</div><div class="qn num">'+(B.i+1)+'/'+B.n+'</div></div>';
+  h+='<div class="enemy"><div class="emo'+(fb&&L&&L.ok?' hit':'')+(B.ehp<=0?' ko':'')+'">'+B.enemy+'</div>'+(fb&&L&&L.ok?'<div class="dmg">-'+L.dmg+'</div>':'')+'<div class="bar hp" style="margin-top:6px"><i style="width:'+pc+'%"></i></div><div class="formula">敵HP '+B.ehp+' / '+B.ehpMax+'</div></div>';
+  h+='<div class="combo">'+(B.combo>0?'🔥 '+B.combo+' COMBO　':'')+'ダメージ = 10 + 5×(コンボ−1) = <b>'+damageFor(B.combo+1)+'</b></div>';
+  if(q.kind==='choice'){
+    h+='<div class="qcard"><div class="sub">'+esc(q.sub)+'</div>';
+    if(q.gram){
+      var sent=esc(q.sent).replace('( )',fb?'<span class="blank fill">'+esc(q.choices[q.ans].t)+'</span>':'<span class="blank">&nbsp;&nbsp;&nbsp;&nbsp;</span>');
+      h+='<div class="sent">'+sent+'</div>';
+    }else{
+      h+='<div class="big">'+esc(q.prompt)+(q.speak?'<button class="say" data-act="speak" data-t="'+esc(q.speak)+'">🔊</button>':'')+'</div>';
+    }
+    h+='</div><div class="choices">';
+    q.choices.forEach(function(c,i){
+      var cls='ch';
+      if(fb){if(c.ok)cls+=' ok';else if(L.pick===i)cls+=' ng';else cls+=' dim';}
+      h+='<button class="'+cls+'" data-act="choose" data-i="'+i+'"'+(fb?' disabled':'')+'>'+esc(c.t)+'</button>';
+    });
+    h+='</div>';
+  }else if(q.kind==='write'){
+    var canJ=!!(sampleFn&&sampleImg),showAns=B.reveal||fb,gs=Math.max(30,Math.min(70,Math.floor(560/Math.max(q.answer.length,1))));
+    h+='<div class="qcard"><div class="sub">'+esc(q.sub)+'</div><div class="big">'+esc(q.prompt)+'<button class="say" data-act="speak" data-t="'+esc(q.speak)+'">🔊</button></div></div>';
+    if(canJ){
+      if(fb){
+        h+='<div class="ans">'+esc(q.answer)+'</div>'+(B.note?'<div class="note" style="text-align:center">'+esc(B.note)+'</div>':'');
+      }else{
+        var K=Math.min(q.answer.length,6);
+        h+='<div class="cells" style="grid-template-columns:repeat('+K+',1fr)">';
+        q.answer.split('').forEach(function(ch,i){h+='<div class="cell" data-i="'+i+'"><canvas class="cc" data-i="'+i+'"></canvas><span class="rd" data-act="cforce" data-i="'+i+'"></span><button class="cx" data-act="cclear" data-i="'+i+'">✕</button></div>';});
+        h+='</div><div class="note" style="text-align:center">1マスに1文字ずつ書こう。書き終わると、その文字をすぐ判定するよ。<br>赤いマスは書き直してね。「⭕?」をタップすると「合ってる」にできるよ</div>';
+        h+='<button class="btn d sm" style="margin-top:12px" data-act="wgiveup">👀 わからない・こたえを見る</button>';
+      }
+    }else{
+      h+='<div class="wbox">'+(showAns?'<div class="guide" style="font-size:'+gs+'px">'+esc(q.answer)+'</div>':'')+'<canvas id="ink"></canvas></div>';
+      if(!fb&&!B.reveal){
+        h+='<div class="row"><button class="btn d sm" data-act="wclear">🧽 消す</button><button class="btn sm" data-act="wreveal">👀 こたえあわせ</button></div><div class="note" style="margin-top:8px;text-align:center">わからなくてもOK。見てから、うすい文字をなぞって覚えよう。</div>';
+      }else if(!fb){
+        h+='<div class="ans">'+esc(q.answer)+'</div><div class="muted" style="text-align:center">うすい文字をなぞってみよう。自分の字と見くらべて…</div><div class="row" style="margin-top:8px"><button class="btn r sm" data-act="wng">❌ ちがった</button><button class="btn g sm" data-act="wok">⭕ 書けた!</button></div>';
+      }
+    }
+  }else{
+    var picked=B.sel.map(function(i){return q.tiles[i];}).join(' ');
+    h+='<div class="qcard"><div class="sub">英語の文にならべかえよう</div><div class="big" style="font-size:22px">'+esc(q.ja)+'</div></div>';
+    h+='<div class="slots">'+B.sel.map(function(i){return '<button class="tile on" data-act="unpick" data-i="'+i+'"'+(fb?' disabled':'')+'>'+esc(q.tiles[i])+'</button>';}).join('')+(B.sel.length===0?'<span class="muted" style="align-self:center">ここにならべる</span>':'')+'</div>';
+    if(!fb){
+      h+='<div class="pool">'+q.tiles.map(function(t,i){return B.sel.indexOf(i)>=0?'<span class="tile ghost"></span>':'<button class="tile" data-act="pick" data-i="'+i+'">'+esc(t)+'</button>';}).join('')+'</div>';
+      h+='<button class="btn g" style="margin-top:14px" data-act="check"'+(B.sel.length!==q.tiles.length?' disabled':'')+'>こたえる!</button>';
+    }
+  }
+  if(fb){
+    if(L.ok){
+      h+='<div class="fb ok">⭕ せいかい! '+(q.kind==='sort'?'<br>'+esc(q.answer):'')+(q.exp&&q.kind!=='sort'?'<br>'+q.exp:'')+'</div>';
+    }else{
+      h+='<div class="fb ng">❌ ざんねん…<br>'+(q.kind==='sort'?'正解: <b>'+esc(q.answer)+'</b>':q.exp)+'</div><button class="btn" data-act="next">つぎへ ▶</button>';
+    }
+  }
+  if(quitAsk)h+='<div class="overlay"><div class="card"><div style="font-size:20px;margin-bottom:12px">ひとやすみする?</div><div class="muted" style="margin-bottom:12px">ここまでの状態は保存されて、ホームの「つづきから」で再開できるよ</div><div class="row"><button class="btn d" data-act="quitno">つづける</button><button class="btn p" data-act="quityes">保存してもどる</button></div></div></div>';
+  return h;
+}
+
+function vResult(){
+  var r=B.res,h='<div class="res-emo">'+(r.win?(B.ehp<=0?'🏆':'🎉'):'💪')+'</div><div class="big-title">'+(r.win?'WIN!':'もうすこし!')+'</div>';
+  h+='<div class="card"><div class="kv"><span>せいかい</span><span class="num">'+B.correct+' / '+B.n+'</span></div><div class="kv"><span>さいだいコンボ</span><span class="num">'+B.maxCombo+'</span></div>'
+   +(r.ko?'<div class="kv"><span>KOボーナス</span><span>+10 XP</span></div>':'')
+   +'<div class="kv"><span>XP</span><span class="num">+'+r.xp+'</span></div><div class="formula">XP = 正解'+B.correct+'×10'+(r.win?' + クリア20':'')+(r.ko?' + KO10':'')+' = '+r.xp+'</div>'
+   +'<div class="kv"><span>🏆 トロフィー</span><span class="num">+'+r.tr+'</span></div><div class="kv"><span>🪙 コイン</span><span class="num">+'+r.coins+'</span></div>'
+   +(r.bonus?'<div class="kv"><span>📅 ノルマ達成!</span><span>+20🪙 込み</span></div>':'')+'</div>';
+  if(r.lvUp)h+='<div class="card" style="text-align:center;border-color:#ffd23f">⬆️ レベルアップ! <span class="num">Lv.'+r.lv+'</span></div>';
+  r.unlocked.forEach(function(f){h+='<div class="card" style="text-align:center;border-color:#34d399"><div style="font-size:50px">'+f.e+'</div>新ファイター「'+esc(f.n)+'」がなかまになった!</div>';});
+  if(B.results.length){
+    h+='<div class="card"><div style="margin-bottom:6px">📝 まちがえた問題(あとでまた出るよ)</div>';
+    B.results.forEach(function(id){h+='<div class="kv" style="font-size:14px;font-weight:500"><span>'+esc(labelOf(id))+'</span></div>';});
+    h+='</div>';
+  }
+  if(r.dayDone)h+='<div class="card" style="text-align:center;border-color:#34d399">📅 Day '+S.plan.cur+' のミッション かんりょう! 🎉</div>';
+  if(B.planTask!=null)h+='<div class="row"><button class="btn d" data-act="plan">ミッションへ</button><button class="btn" data-act="again">もう1回!</button></div>';
+  else h+='<div class="row"><button class="btn d" data-act="home">ホーム</button><button class="btn" data-act="again">もう1回!</button></div>';
+  return h;
+}
+
+function vBook(){
+  var h=head('📐 公式ずかん')+'<div class="muted" style="margin-bottom:6px">文法は「公式」。数学と同じで、当てはめれば解ける!</div>';
+  TOP.forEach(function(t){
+    var m=Math.round(mastery(SM['g_'+t.id].items)*100);
+    h+='<div class="card"><div style="font-size:19px">'+t.icon+' '+esc(t.name)+' <span class="muted">マスター度 '+m+'%</span></div><div class="ft" style="margin:8px 0">'+t.f+'</div><div class="muted">例: '+esc(t.ex)+'</div><button class="btn sm p" style="margin-top:10px" data-act="play" data-id="g_'+t.id+'">この公式で練習 ▶</button></div>';
+  });
+  return h;
+}
+
+function vRecords(){
+  var acc=S.ans?Math.round(S.cor/S.ans*100):0;
+  var h=head('📊 きろく')+'<div class="card"><div class="kv"><span>全体のマスター度</span><span class="num">'+Math.round(mastery(ALL)*100)+'%</span></div><div class="kv"><span>これまでに答えた数</span><span class="num">'+S.ans+'</span></div><div class="kv"><span>せいかい率</span><span class="num">'+acc+'%</span></div><div class="kv"><span>れんぞく日数</span><span class="num">'+S.streak+'</span></div></div>';
+  h+='<div class="card"><div style="margin-bottom:8px">ジャンル別マスター度</div>';
+  GROUPS.forEach(function(gp){
+    var ids=ALL.filter(gp.f),p=Math.round(mastery(ids)*100),seen=ids.filter(function(id){var it=getI(id);return it[1]+it[2]>0;}).length;
+    h+='<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;font-size:14px"><span>'+gp.n+'</span><span class="muted">'+seen+'/'+ids.length+' 出会った ・ '+p+'%</span></div><div class="bar" style="height:12px"><i style="width:'+p+'%"></i></div></div>';
+  });
+  h+='</div>';
+  var weak=ALL.filter(function(id){var it=getI(id);return it[2]>0&&it[0]<=2;}).sort(function(a,b){var x=getI(a),y=getI(b);return (y[2]-y[1]*0.5-y[0])-(x[2]-x[1]*0.5-x[0]);}).slice(0,10);
+  h+='<div class="card"><div style="margin-bottom:6px">😵 にがて TOP10</div>';
+  if(!weak.length)h+='<div class="muted">まだありません。バトルしてみよう!</div>';
+  weak.forEach(function(id){var it=getI(id);h+='<div class="kv" style="font-size:14px;font-weight:500"><span>'+esc(labelOf(id))+'</span><span class="muted">❌'+it[2]+' ⭕'+it[1]+'</span></div>';});
+  h+='</div>';
+  return h;
+}
+
+function vFighters(){
+  var h=head('🧑‍🎤 ファイター')+'<div class="muted" style="margin-bottom:8px">トロフィー(🏆'+S.tr+')を集めて仲間をふやそう</div><div class="fgrid">';
+  FIGHTERS.forEach(function(f,i){
+    var un=S.tr>=f.need;
+    h+='<div class="fcell'+(S.fighter===i?' sel':'')+(un?'':' lock')+'"'+(un?' data-act="pickf" data-i="'+i+'"':'')+'><div class="e">'+(un?f.e:'🔒')+'</div><div style="font-size:14px">'+(un?esc(f.n):'???')+'</div><div class="muted">🏆'+f.need+'</div></div>';
+  });
+  return h+'</div>';
+}
+
+function encodeSave(){try{return btoa(unescape(encodeURIComponent(JSON.stringify(S))));}catch(e){return '';}}
+function vSettings(){
+  var st=cloud.state==='cloud'?'☁️ このアカウントに自動保存されています':'📱 この端末のブラウザに保存されています';
+  var h=head('⚙️ せってい・保存')+'<div class="card"><div>💾 保存のようす</div><div class="muted" style="margin:6px 0">'+st+'</div><div class="note">進みぐあいはバトルのたびに自動で保存されます。別のスマホやパソコンで続けたいときは、下の「引き継ぎコード」を使ってください。</div></div>';
+  h+='<div class="card"><div>🔑 引き継ぎコード</div><div class="note" style="margin:6px 0">コードをコピーして、別の端末の「コードを読みこむ」に貼りつけると続きから遊べます。</div><textarea id="code" readonly>'+esc(encodeSave())+'</textarea><button class="btn sm p" style="margin-top:8px" data-act="copy">コードをコピー</button>'
+   +'<div style="margin-top:14px">📥 コードを読みこむ</div><textarea id="imp" placeholder="ここにコードを貼りつけ"></textarea><button class="btn sm g" style="margin-top:8px" data-act="import">読みこむ</button>'+(msg?'<div class="fb ok" style="margin-top:8px">'+esc(msg)+'</div>':'')+'</div>';
+  h+='<div class="card"><div class="row"><button class="btn d sm" data-act="sound">'+(S.sound?'🔊 サウンド ON':'🔇 サウンド OFF')+'</button></div></div>';
+  h+='<div class="card"><div>🗑️ さいしょからやりなおす</div>'+(resetStep===0?'<button class="btn r sm" style="margin-top:8px" data-act="reset1">リセットする</button>':'<div class="muted" style="margin:6px 0">本当に全部消しますか?</div><div class="row"><button class="btn d sm" data-act="reset0">やめる</button><button class="btn r sm" data-act="reset2">消す</button></div>')+'</div>';
+  return h;
+}
+
+/* ================= EVENTS ================= */
+app.addEventListener('click',function(e){
+  var t=e.target.closest('[data-act]');if(!t||t.disabled)return;
+  var a=t.getAttribute('data-act'),i=+t.getAttribute('data-i'),id=t.getAttribute('data-id');
+  if(a==='home'){view='home';B=null;tok++;}
+  else if(a==='daily'){startBattle('daily');return;}
+  else if(a==='weak'){startBattle('weak');return;}
+  else if(a==='stages'){view='stages';}
+  else if(a==='tab'){tab=t.getAttribute('data-v');}
+  else if(a==='play'){startBattle('stage',id);return;}
+  else if(a==='book'){view='book';}
+  else if(a==='records'){view='records';}
+  else if(a==='fighters'){view='fighters';}
+  else if(a==='settings'){view='settings';msg='';resetStep=0;}
+  else if(a==='pickf'){S.fighter=i;save();}
+  else if(a==='quit'){quitAsk=true;}
+  else if(a==='quitno'){quitAsk=false;}
+  else if(a==='quityes'){quitAsk=false;persistBattle();save();view='home';B=null;tok++;}
+  else if(a==='resume'){
+    if(S.battle&&S.battle.ids){
+      var sb=S.battle;B=Object.assign({},sb,{ids:sb.ids.slice(),results:sb.results.slice(),phase:'ask',last:null,sel:[]});tok++;
+      if(B.i>=B.n||B.hearts<=0){finishBattle();return;}
+      B.q=makeQ(B.ids[B.i]);view='battle';quitAsk=false;
+    }
+  }
+  else if(a==='choose'){if(B&&B.phase==='ask'){submit(B.q.choices[i].ok,i);}return;}
+  else if(a==='next'){advance();return;}
+  else if(a==='pick'){if(B&&B.phase==='ask'&&B.sel.indexOf(i)<0)B.sel.push(i);}
+  else if(a==='unpick'){if(B&&B.phase==='ask'){var k=B.sel.indexOf(i);if(k>=0)B.sel.splice(k,1);}}
+  else if(a==='check'){if(B&&B.phase==='ask'&&B.sel.length===B.q.tiles.length){var ok=B.sel.map(function(x){return B.q.tiles[x];}).join(' ')===B.q.answer;submit(ok,-1);}return;}
+  else if(a==='togglewrite'){S.write=!S.write;save();}
+  else if(a==='wclear'){var cv=document.getElementById('ink');if(cv){cv.getContext('2d').save();cv.getContext('2d').setTransform(1,0,0,1,0,0);cv.getContext('2d').clearRect(0,0,cv.width,cv.height);cv.getContext('2d').restore();}if(B)B.ink=null;return;}
+  else if(a==='wreveal'){if(B&&B.phase==='ask'){saveInk();B.reveal=true;}}
+  else if(a==='cforce'){if(B&&B.cells&&B.cells[i]&&B.cells[i].st==='ng'){B.cells[i].st='ok';B.cellMiss=Math.max(0,(B.cellMiss||0)-1);setCellUI(i);checkDone();}return;}
+  else if(a==='cclear'){clearCell(i);return;}
+  else if(a==='wgiveup'){if(B&&B.phase==='ask'){saveCells();B.note='こたえを見て、覚えよう';submit(false,-1);}return;}
+  else if(a==='wok'){if(B&&B.phase==='ask'){submit(true,-1);}return;}
+  else if(a==='wng'){if(B&&B.phase==='ask'){submit(false,-1);}return;}
+  else if(a==='plan'){view='plan';B=null;tok++;}
+  else if(a==='planstart'){planStart();}
+  else if(a==='ptask'){
+    var tk=S.plan&&S.plan.tasks[i];if(!tk)return;
+    pendingTask=i;
+    if(tk.k==='rev')startBattle('rev');else startBattle('stage',tk.id);
+    return;
+  }
+  else if(a==='again'){pendingTask=(B.planTask!=null?B.planTask:null);if(B.mode==='stage')startBattle('stage',B.stageId);else startBattle(B.mode);return;}
+  else if(a==='speak'){speak(t.getAttribute('data-t'));return;}
+  else if(a==='sound'){S.sound=!S.sound;save();}
+  else if(a==='copy'){var ta=document.getElementById('code');try{ta.select();}catch(x){}try{navigator.clipboard.writeText(ta.value).then(function(){msg='コピーしました';render();},function(){msg='コードを長押ししてコピーしてください';render();});}catch(x){msg='コードを長押ししてコピーしてください';render();}return;}
+  else if(a==='import'){
+    var v=(document.getElementById('imp').value||'').trim();
+    try{var o=JSON.parse(decodeURIComponent(escape(atob(v))));if(!o||!o.v||!o.items)throw 0;S=Object.assign(fresh(),o);S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(x){}cloud.dirty=true;scheduleSync();msg='読みこみ成功! つづきから遊べます';}
+    catch(x){msg='コードが正しくないようです';}
+  }
+  else if(a==='reset1'){resetStep=1;}
+  else if(a==='reset0'){resetStep=0;}
+  else if(a==='reset2'){S=fresh();save();resetStep=0;msg='リセットしました';}
+  render();
+});
+
+document.addEventListener('pointerdown',unlockAudio,true);document.addEventListener('click',unlockAudio,true);
+load();render();initCloud();initSample();initTts();
+})();
+</script>
+</body>
+</html>

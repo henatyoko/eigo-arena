@@ -928,10 +928,14 @@ function planStart(){S.plan={start:today(),cur:1,base:Math.round(mastery(ALL)*10
 function planTick(){
   if(S.plan&&S.plan.ver!==2){var p0=S.plan;p0.ver=2;p0.tasks=buildTasks(Math.min(p0.cur,PLAN.length));if(p0.log&&p0.log[p0.cur])p0.tasks.forEach(function(t){t.done=true;});save();}
   var p=S.plan;if(!p||p.fin)return;
-  if(p.doneDate&&p.doneDate!==today()&&p.tasks.every(function(t){return t.done;})){
-    p.cur++;p.tasks=buildTasks(p.cur);p.doneDate='';save();
-  }
+  if(p.doneDate&&p.doneDate!==today())planNext();
 }
+// 今日の分が全部終わっていれば、次の Day へ進む(日付が変わるのを待たずに続けてもOK)
+function planNext(){
+  var p=S.plan;if(!p||p.fin||!p.tasks.every(function(t){return t.done;}))return false;
+  p.cur++;p.tasks=buildTasks(p.cur);p.doneDate='';save();return true;
+}
+function nextDayBtn(big){var p=S.plan;if(!p||p.fin||p.cur>=PLAN.length)return '';return '<button class="btn p" data-act="nextday"'+(big?' style="font-size:20px;padding:16px 10px"':'')+'>▶ つづけて Day '+(p.cur+1)+'「'+esc(PLAN[p.cur].t)+'」へ</button>';}
 function planDone(){var p=S.plan;return p?p.tasks.filter(function(t){return t.done;}).length:0;}
 
 /* ================= RENDER ================= */
@@ -973,6 +977,7 @@ function vHome(){
   else{var allDone=p.tasks.every(function(t){return t.done;});
     var lbl=hasB?'📅 Day '+p.cur+' のミッション一覧を見る':(allDone?'📅 Day '+p.cur+' のミッション':'▶ 今日のミッション Day '+p.cur+'「'+esc(PLAN[p.cur-1].t)+'」');
     if(!hasB&&!allDone)h+='<button class="btn p" data-act="mission" style="font-size:20px;padding:16px 10px">'+lbl+'<br><span style="font-size:14px">ぜんぶ続けて '+missionCount()+'問 ・ ミッション '+planDone()+' / '+p.tasks.length+' かんりょう</span></button><div class="muted" style="text-align:center;margin:6px 0 8px">👆 毎日ここから。単語→文法→会話→読解と、続けて出てくるよ</div><button class="btn d sm" data-act="plan">📅 ミッション一覧から1つずつやる</button><div style="height:12px"></div>';
+    else if(!hasB&&allDone&&p.cur<PLAN.length)h+=nextDayBtn(true)+'<div class="muted" style="text-align:center;margin:6px 0 8px">Day '+p.cur+' はかんりょう! ✅ そのまま次へ進めるよ</div><button class="btn d sm" data-act="plan">📅 ミッション一覧を見る</button><div style="height:12px"></div>';
     else h+='<button class="btn '+(hasB?'d':'p')+'" data-act="plan" style="font-size:'+(hasB?16:20)+'px;padding:'+(hasB?12:16)+'px 10px">'+lbl+'<br><span style="font-size:14px">'+(allDone?'今日のミッション かんりょう! ✅':'ミッション '+planDone()+' / '+p.tasks.length+' かんりょう')+'</span></button>'+(hasB?'':'<div class="muted" style="text-align:center;margin:6px 0 0">👆 毎日ここから。やる順番に出てくるよ</div>')+'<div style="height:12px"></div>';}
   h+='<button class="btn d" data-act="daily" style="font-size:18px;padding:14px 10px">⚔️ フリーバトル(おまかせ10問)</button><div class="muted" style="text-align:center;margin:6px 0 12px">全部の中から、にがてが多めに出るよ</div>';
   h+='<div class="row"><button class="btn p" data-act="stages">🗺️ ステージ</button><button class="btn g" data-act="weak"'+(weak<5?' disabled':'')+'>🎯 弱点特訓</button></div>';
@@ -998,7 +1003,7 @@ function vPlan(){
   if(!p){
     return h+'<div class="card"><div style="font-size:19px;margin-bottom:8px">1か月で中1〜中2を一周!</div><div class="ft">'
       +'・<b>中1〜中3</b>の範囲を、1か月で一周<br>・1日 <b>20分ほど</b>(バトル5回)<br>・毎日のメニューは<b>まぜまぜ</b>:<br>　① 前の日までの<b>ふくしゅう</b><br>　② 今日の<b>単語・不規則動詞</b>(いろいろな種類をまぜて)<br>　③ <b>文法</b>1テーマ(中1 → 中3の順)<br>　④ <b>会話</b>の決まった言い回し<br>　⑤ <b>短文読解</b>1つ<br>・Day23〜26は、にがてな文法をアプリが選んで集中ふくしゅう<br>・Day27〜30は総ふくしゅうと<b>ファイナルテスト</b></div>'
-      +'<div class="note" style="margin-top:8px">1日の分が終わったら、次の日(カレンダー)に次のミッションが開きます。休んだ日があっても、そのまま続きからでOK。</div></div><button class="btn" data-act="planstart">はじめる!</button>';
+      +'<div class="note" style="margin-top:8px">1日の分が終わったら、次の日(カレンダー)に次のミッションが開きます。まだやれそうなら、その日のうちに次の Day へ進んでもOK。休んだ日があっても、そのまま続きからでOK。</div></div><button class="btn" data-act="planstart">はじめる!</button>';
   }
   var now=Math.round(mastery(ALL)*100);
   h+='<div class="card flat"><div style="display:flex;justify-content:space-between"><span>全体のマスター度</span><span class="num">'+p.base+'% → '+now+'%</span></div><div class="bar" style="margin-top:6px"><i style="width:'+now+'%"></i></div></div>';
@@ -1016,7 +1021,7 @@ function vPlan(){
     h+='<div class="stage" data-act="ptask" data-i="'+i+'"><div class="tx">'+esc(lab)+'<div class="muted">'+(t.k==='rev'?'これまでの内容から10問':SM[t.id].items.length+'問')+(t.att&&!t.done?' ・ もう1回で合格あつかい':'')+'</div></div><div style="font-size:24px">'+(t.done?'✅':'▶')+'</div></div>';
   });
   h+='</div>';
-  if(allDone){var nx=PLAN[p.cur]?PLAN[p.cur].t:'';h+='<div class="fb ok">🎉 今日のミッション かんりょう!<br>'+(p.cur<PLAN.length?'つづきは明日。 Day '+(p.cur+1)+'「'+esc(nx)+'」':'')+'</div>';}
+  if(allDone){var nx=PLAN[p.cur]?PLAN[p.cur].t:'';h+='<div class="fb ok">🎉 今日のミッション かんりょう!<br>'+(p.cur<PLAN.length?'まだやれそうなら、そのまま次の Day へ進めるよ':'')+'</div>'+nextDayBtn(true);}
   h+='<div class="note">ミッションは、約7割(3問なら2問)以上せいかいすると ✅。2回挑戦すれば ✅ になるよ。</div>';
   return h;
 }
@@ -1100,7 +1105,7 @@ function vResult(){
     B.segs.forEach(function(sg){h+='<div class="kv" style="font-size:14px"><span>'+sg.icon+' '+esc(sg.title)+'</span><span>'+sg.cor+' / '+sg.n+' '+(sg.win?'✅':'(もう1回で✅)')+'</span></div>';});
     h+='</div>';
   }
-  if(r.dayDone)h+='<div class="card" style="text-align:center;border-color:#34d399">📅 Day '+S.plan.cur+' のミッション かんりょう! 🎉</div>';
+  if(r.dayDone)h+='<div class="card" style="text-align:center;border-color:#34d399">📅 Day '+S.plan.cur+' のミッション かんりょう! 🎉</div>'+nextDayBtn(true)+'<div style="height:10px"></div>';
   if(B.planTask!=null||B.segs)h+='<div class="row"><button class="btn d" data-act="plan">ミッションへ</button><button class="btn" data-act="again">もう1回!</button></div>';
   else h+='<div class="row"><button class="btn d" data-act="home">ホーム</button><button class="btn" data-act="again">もう1回!</button></div>';
   return h;
@@ -1196,6 +1201,7 @@ app.addEventListener('click',function(e){
     if(tk.k==='rev')startBattle('rev');else startBattle('stage',tk.id);
     return;
   }
+  else if(a==='nextday'){if(planNext())startMission();return;}
   else if(a==='mission'){if(S.plan&&!S.plan.fin)startMission();return;}
   else if(a==='again'&&B&&B.mode==='mission'){startMission();return;}
   else if(a==='again'){pendingTask=(B.planTask!=null?B.planTask:null);if(B.mode==='stage')startBattle('stage',B.stageId);else startBattle(B.mode);return;}

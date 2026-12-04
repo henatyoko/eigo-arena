@@ -177,147 +177,147 @@ var TM={};TOP.forEach(function(t){TM[t.id]=t;});
 
 var G=[];
 function g(t,q,c,a){G.push({t:t,q:q,c:c,a:a});}
-g('be','I ( ) a student.',['am','are','is','be'],0);
-g('be','My mother ( ) a nurse.',['am','are','is','be'],2);
-g('be','They ( ) from Canada.',['is','are','am','be'],1);
-g('be','Tom and I ( ) good friends.',['am','is','are','be'],2);
-g('be','( ) you tired? — Yes, I am.',['Am','Is','Are','Do'],2);
-g('be','This book ( ) not mine.',['am','are','is','do'],2);
-g('gen','He ( ) tennis every Sunday.',['play','plays','playing','played'],1);
-g('gen','My sister ( ) up at six.',['get','gets','getting','got'],1);
-g('gen','She ( ) English very hard.',['study','studys','studies','studyes'],2);
-g('gen','My father ( ) TV after dinner.',['watch','watchs','watches','watching'],2);
-g('gen','We ( ) in Tokyo.',['lives','live','living','lived'],1);
-g('gen','Ken ( ) a dog.',['have','haves','has','having'],2);
-g('neg','I ( ) not like natto.',['am','do','does','is'],1);
-g('neg','She ( ) not play the piano.',['do','does','is','are'],1);
-g('neg','( ) you have a pen?',['Are','Do','Does','Is'],1);
-g('neg','( ) Mika like music?',['Do','Is','Does','Are'],2);
-g('neg','He doesn\'t ( ) soccer.',['plays','play','playing','played'],1);
-g('neg','Does your brother ( ) in this town?',['live','lives','living','lived'],0);
-g('prog','I am ( ) a book now.',['read','reads','reading','readed'],2);
-g('prog','They are ( ) in the park.',['run','runing','running','runs'],2);
-g('prog','She is ( ) dinner.',['make','making','makeing','makes'],1);
-g('prog','( ) he sleeping now?',['Do','Does','Is','Are'],2);
-g('prog','We ( ) watching TV.',['is','am','are','do'],2);
-g('prog','The boys aren\'t ( ) soccer.',['play','plays','playing','played'],2);
-g('past','I ( ) to school yesterday.',['go','goes','went','gone'],2);
-g('past','She ( ) a cake last Sunday.',['make','makes','maked','made'],3);
-g('past','We ( ) tennis last week.',['play','played','plays','playing'],1);
-g('past','( ) you watch TV last night?',['Do','Did','Are','Were'],1);
-g('past','He didn\'t ( ) his homework.',['do','did','does','done'],0);
-g('past','They ( ) very tired yesterday.',['was','is','were','are'],2);
-g('past','I ( ) a movie yesterday.',['see','saw','seen','seeing'],1);
-g('fut','I ( ) visit Kyoto next week.',['will','am','do','did'],0);
-g('fut','It will ( ) sunny tomorrow.',['is','be','are','being'],1);
-g('fut','She is going ( ) study tonight.',['to','for','at','in'],0);
-g('fut','( ) it rain tomorrow? — No, it won\'t.',['Do','Will','Is','Does'],1);
-g('fut','We are going to ( ) soccer tomorrow.',['play','plays','playing','played'],0);
-g('fut','He will not ( ) late.',['is','be','are','was'],1);
-g('can','I ( ) swim fast.',['can','am','do','to'],0);
-g('can','She can ( ) the piano.',['plays','play','playing','played'],1);
-g('can','You ( ) study hard. (〜しなければならない)',['must','may','can','will'],0);
-g('can','( ) I use your pen? (〜してもいいですか)',['May','Must','Will','Do'],0);
-g('can','You ( ) go to bed now. (〜したほうがいい)',['should','shall','are','do'],0);
-g('can','He can\'t ( ) French.',['speaks','speak','speaking','spoke'],1);
-g('comp','Tom is ( ) than Ken. (背が高い)',['tall','taller','tallest','more tall'],1);
-g('comp','This is the ( ) book in the library. (おもしろい)',['more interesting','most interesting','interestinger','interesting'],1);
-g('comp','This bag is ( ) expensive than that one.',['more','most','much','many'],0);
-g('comp','Mt. Fuji is the ( ) mountain in Japan.',['high','higher','highest','most high'],2);
-g('comp','I like summer ( ) than winter.',['good','well','better','best'],2);
-g('comp','She is as ( ) as her mother. (背が高い)',['tall','taller','tallest','more tall'],0);
-g('to','I want ( ) a doctor.',['be','to be','being','am'],1);
-g('to','She enjoys ( ) to music.',['listen','to listen','listening','listens'],2);
-g('to','He likes ( ) books.',['read','reading','reads','readed'],1);
-g('to','I went to the library ( ) a book. (〜するために)',['read','to read','reading','reads'],1);
-g('to','Thank you for ( ) me.',['help','to help','helping','helps'],2);
-g('to','It is fun ( ) English.',['study','to study','studying','studies'],1);
-g('conj','I stayed home ( ) it was raining.',['because','but','if','so'],0);
-g('conj','( ) it is sunny tomorrow, we will go out.',['Because','If','So','But'],1);
-g('conj','I was tired, ( ) I went to bed early.',['because','but','so','if'],2);
-g('conj','I like soccer, ( ) my brother likes baseball.',['because','but','if','when'],1);
-g('conj','( ) I was a child, I lived in Osaka.',['When','Because','If','So'],0);
-g('conj','I think ( ) he is kind.',['that','because','so','but'],0);
-g('wh','There ( ) a cat under the table.',['are','is','am','be'],1);
-g('wh','There ( ) three books on the desk.',['is','are','am','be'],1);
-g('wh','How ( ) apples are there?',['much','many','long','old'],1);
-g('wh','( ) is your birthday? — March 3.',['Who','When','Where','Why'],0);
-g('wh','( ) do you live? — In Tokyo.',['What','When','Where','Who'],2);
-g('wh','( ) is that boy? — He is my brother.',['What','Who','Where','Which'],1);
-g('pas','English ( ) in many countries.',['speaks','is spoken','spoke','is speaking'],1);
-g('pas','This picture ( ) by my sister.',['painted','was painted','paints','is painting'],1);
-g('pas','The windows ( ) every day.',['clean','cleaned','are cleaned','is cleaned'],2);
-g('pas','Was this room ( ) yesterday?',['clean','cleaned','cleaning','cleans'],1);
-g('pas','These cars ( ) in Japan.',['make','made','are made','is made'],2);
-g('pas','The song is ( ) by young people.',['love','loved','loving','loves'],1);
-g('perf','I have ( ) finished my homework.',['already','yet','ever','ago'],0);
-g('perf','She has ( ) in Kyoto since 2020.',['live','lived','lives','living'],1);
-g('perf','( ) you ever been to Hokkaido?',['Do','Did','Have','Are'],2);
-g('perf','I have known him ( ) ten years.',['for','since','ago','during'],0);
-g('perf','I have ( ) seen that movie. (一度も〜ない)',['ever','never','already','just'],1);
-g('perf','My father ( ) just come home.',['have','has','is','had'],1);
-g('rel','The girl ( ) is singing is my sister.',['who','which','what','whose'],0);
-g('rel','This is the book ( ) I like the most.',['who','which','where','when'],1);
-g('rel','I know a man ( ) lives in Canada.',['who','which','whose','what'],0);
-g('rel','The bag ( ) is on the table is mine.',['who','which','where','whom'],1);
-g('rel','That is the boy ( ) won the contest.',['who','which','when','whose'],0);
-g('rel','The movie ( ) we saw yesterday was exciting.',['who','which','where','what'],1);
-g('part','The boy ( ) under the tree is my friend.',['sit','sitting','sat','sits'],1);
-g('part','Who is the girl ( ) with Ken?',['talk','talked','talking','talks'],2);
-g('part','This is a letter ( ) in English.',['write','wrote','written','writing'],2);
-g('part','I have a friend ( ) Ken.',['call','calling','called','calls'],2);
-g('part','The language ( ) in Brazil is Portuguese.',['speaks','speak','spoken','speaking'],2);
-g('part','The man ( ) the car is my uncle.',['washing','washed','wash','washes'],0);
-g('indq','I don\'t know where ( ).',['does he live','he lives','lives he','is he live'],1);
-g('indq','Do you know what ( )?',['is this','this is','does this','this does'],1);
-g('indq','Please tell me when ( ).',['the party starts','does the party start','starts the party','is the party start'],0);
-g('indq','I wonder ( ) he is.',['who','who is','whom','is who'],0);
-g('indq','Do you know how ( ) this machine?',['to use','use','using','used'],0);
-g('indq','I can\'t remember where I ( ) my key.',['put','puts','putting','to put'],0);
-g('cons','It is important ( ) English.',['study','to study','studying','studies'],1);
-g('cons','My mother told me ( ) my room.',['clean','to clean','cleaning','cleans'],1);
-g('cons','I want you ( ) me.',['help','to help','helping','helps'],1);
-g('cons','It is easy ( ) me to swim.',['of','for','to','at'],1);
-g('cons','He was too tired ( ) walk.',['to','for','so','that'],0);
-g('cons','The teacher asked us ( ) quiet.',['be','to be','being','are'],1);
-g('wish','If I ( ) rich, I would travel around the world.',['am','was','were','be'],2);
-g('wish','I wish I ( ) a bird.',['am','were','will be','have been'],1);
-g('wish','If I had more time, I ( ) read more books.',['will','would','can','am'],1);
-g('wish','I wish I ( ) speak English better.',['can','could','will','would'],1);
-g('wish','If it ( ) sunny, we would go to the beach.',['is','were','will be','was being'],1);
-g('wish','I wish he ( ) here now.',['is','were','was being','has been'],1);
+g('be','I ( ) a hero.',['am','are','is','be'],0);
+g('be','Maomao ( ) good at making medicine.',['am','are','is','be'],2);
+g('be','Hinata and Kageyama ( ) on the same team.',['is','are','am','be'],1);
+g('be','The dragon and I ( ) good friends.',['am','is','are','be'],2);
+g('be','( ) you ready for the boss battle? — Yes, I am.',['Am','Is','Are','Do'],2);
+g('be','This sword ( ) not mine.',['am','are','is','do'],2);
+g('gen','Hinata ( ) volleyball every day.',['play','plays','playing','played'],1);
+g('gen','Taiki ( ) up early for morning practice.',['get','gets','getting','got'],1);
+g('gen','Maomao ( ) medicine every day.',['study','studys','studies','studyes'],2);
+g('gen','Kageyama ( ) videos of volleyball games after dinner.',['watch','watchs','watches','watching'],2);
+g('gen','We ( ) in a small village.',['lives','live','living','lived'],1);
+g('gen','Chinatsu ( ) a basketball game this weekend.',['have','haves','has','having'],2);
+g('neg','I ( ) not like slimes.',['am','do','does','is'],1);
+g('neg','Kageyama ( ) not lose easily.',['do','does','is','are'],1);
+g('neg','( ) you have a potion?',['Are','Do','Does','Is'],1);
+g('neg','( ) Jinshi know about the poison?',['Do','Is','Does','Are'],2);
+g('neg','Taiki doesn\'t ( ) badminton on Sundays.',['plays','play','playing','played'],1);
+g('neg','Does the boss ( ) in this castle?',['live','lives','living','lived'],0);
+g('prog','I am ( ) a manga now.',['read','reads','reading','readed'],2);
+g('prog','Hinata and his friends are ( ) to the gym.',['run','runing','running','runs'],2);
+g('prog','Maomao is ( ) medicine.',['make','making','makeing','makes'],1);
+g('prog','( ) the dragon sleeping now?',['Do','Does','Is','Are'],2);
+g('prog','We ( ) playing a video game.',['is','am','are','do'],2);
+g('prog','The boys aren\'t ( ) volleyball.',['play','plays','playing','played'],2);
+g('past','I ( ) to the dungeon yesterday.',['go','goes','went','gone'],2);
+g('past','Maomao ( ) a new medicine last week.',['make','makes','maked','made'],3);
+g('past','We ( ) badminton last week.',['play','played','plays','playing'],1);
+g('past','( ) you watch Haikyu!! last night?',['Do','Did','Are','Were'],1);
+g('past','The hero didn\'t ( ) his homework.',['do','did','does','done'],0);
+g('past','They ( ) very tired after the game.',['was','is','were','are'],2);
+g('past','I ( ) a dragon yesterday.',['see','saw','seen','seeing'],1);
+g('fut','I ( ) beat the boss next time.',['will','am','do','did'],0);
+g('fut','It will ( ) a great match tomorrow.',['is','be','are','being'],1);
+g('fut','Chinatsu is going ( ) practice tonight.',['to','for','at','in'],0);
+g('fut','( ) Hinata play in the next game? — Yes, he will.',['Do','Will','Is','Does'],1);
+g('fut','We are going to ( ) volleyball tomorrow.',['play','plays','playing','played'],0);
+g('fut','Jinshi will not ( ) late.',['is','be','are','was'],1);
+g('can','Hinata ( ) jump very high.',['can','is','does','to'],0);
+g('can','Maomao can ( ) good medicine.',['makes','make','making','made'],1);
+g('can','You ( ) save the game before the boss. (〜しなければならない)',['must','may','can','will'],0);
+g('can','( ) I use your potion? (〜してもいいですか)',['May','Must','Will','Do'],0);
+g('can','You ( ) stop the game and go to bed. (〜したほうがいい)',['should','shall','are','do'],0);
+g('can','The slime can\'t ( ) English.',['speaks','speak','speaking','spoke'],1);
+g('comp','Kageyama is ( ) than Hinata. (背が高い)',['tall','taller','tallest','more tall'],1);
+g('comp','This is the ( ) game in the shop. (おもしろい)',['more interesting','most interesting','interestinger','interesting'],1);
+g('comp','This sword is ( ) expensive than that one.',['more','most','much','many'],0);
+g('comp','The dragon is the ( ) monster in this game. (強い)',['strong','stronger','strongest','most strong'],2);
+g('comp','I like volleyball ( ) than basketball.',['good','well','better','best'],2);
+g('comp','Chinatsu is as ( ) as Taiki. (速い)',['fast','faster','fastest','more fast'],0);
+g('to','I want ( ) a hero.',['be','to be','being','am'],1);
+g('to','Taiki enjoys ( ) badminton.',['play','to play','playing','plays'],2);
+g('to','Maomao likes ( ) new medicine.',['make','making','makes','maked'],1);
+g('to','I went to the shop ( ) a potion. (〜するために)',['buy','to buy','buying','buys'],1);
+g('to','Thank you for ( ) me, Kageyama.',['help','to help','helping','helps'],2);
+g('to','It is fun ( ) video games.',['play','to play','playing','plays'],1);
+g('conj','The hero stayed at the inn ( ) it was raining.',['because','but','if','so'],0);
+g('conj','( ) you beat the boss, you will get a treasure.',['Because','If','So','But'],1);
+g('conj','Hinata was tired, ( ) he went to bed early.',['because','but','so','if'],2);
+g('conj','Taiki likes badminton, ( ) Chinatsu likes basketball.',['because','but','if','when'],1);
+g('conj','( ) Maomao was a child, she learned about medicine.',['When','Because','If','So'],0);
+g('conj','I think ( ) Jinshi is kind.',['that','because','so','but'],0);
+g('wh','There ( ) a dragon in the cave.',['are','is','am','be'],1);
+g('wh','There ( ) three slimes in the forest.',['is','are','am','be'],1);
+g('wh','How ( ) potions do you have?',['much','many','long','old'],1);
+g('wh','( ) is the next match? — Next Sunday.',['Who','When','Where','Why'],1);
+g('wh','( ) does Maomao work? — In the palace.',['What','When','Where','Who'],2);
+g('wh','( ) is that tall boy? — He is Kageyama.',['What','Who','Where','Which'],1);
+g('pas','This game ( ) all over the world.',['plays','is played','played','is playing'],1);
+g('pas','This medicine ( ) by Maomao.',['made','was made','makes','is making'],1);
+g('pas','The balls ( ) after practice every day.',['clean','cleaned','are cleaned','is cleaned'],2);
+g('pas','Was the dragon ( ) by the hero?',['beat','beaten','beating','beats'],1);
+g('pas','These games ( ) in Japan.',['make','made','are made','is made'],2);
+g('pas','Haikyu!! is ( ) by many people.',['love','loved','loving','loves'],1);
+g('perf','I have ( ) finished this game.',['already','yet','ever','ago'],0);
+g('perf','Maomao has ( ) in the palace for a long time.',['live','lived','lives','living'],1);
+g('perf','( ) you ever beaten this boss?',['Do','Did','Have','Are'],2);
+g('perf','Hinata and Kageyama have played together ( ) two years.',['for','since','ago','during'],0);
+g('perf','I have ( ) seen a real dragon. (一度も〜ない)',['ever','never','already','just'],1);
+g('perf','Taiki ( ) just come back from morning practice.',['have','has','is','had'],1);
+g('rel','The girl ( ) is playing basketball is Chinatsu.',['who','which','what','whose'],0);
+g('rel','This is the game ( ) I like the most.',['who','which','where','when'],1);
+g('rel','I know a girl ( ) knows a lot about medicine.',['who','which','whose','what'],0);
+g('rel','The sword ( ) is on the table is mine.',['who','which','where','whom'],1);
+g('rel','That is the boy ( ) won the match.',['who','which','when','whose'],0);
+g('rel','The anime ( ) we watched yesterday was exciting.',['who','which','where','what'],1);
+g('part','The boy ( ) on the bench is Taiki.',['sit','sitting','sat','sits'],1);
+g('part','Who is the man ( ) with Maomao?',['talk','talked','talking','talks'],2);
+g('part','This is a letter ( ) by Jinshi.',['write','wrote','written','writing'],2);
+g('part','I have a cat ( ) Slime.',['call','calling','called','calls'],2);
+g('part','The language ( ) in this village is English.',['speaks','speak','spoken','speaking'],2);
+g('part','The boy ( ) the ball is Kageyama.',['tossing','tossed','toss','tosses'],0);
+g('indq','I don\'t know where ( ).',['does the boss live','the boss lives','lives the boss','is the boss live'],1);
+g('indq','Do you know what ( )?',['is this item','this item is','does this item','this item does'],1);
+g('indq','Please tell me when ( ).',['the match starts','does the match start','starts the match','is the match start'],0);
+g('indq','I wonder ( ) that masked hero is.',['who','who is','whom','is who'],0);
+g('indq','Do you know how ( ) this magic?',['to use','use','using','used'],0);
+g('indq','I can\'t remember where I ( ) my sword.',['put','puts','putting','to put'],0);
+g('cons','It is important ( ) before a match.',['practice','to practice','practicing','practices'],1);
+g('cons','The coach told us ( ) harder.',['run','to run','running','runs'],1);
+g('cons','Hinata wants Kageyama ( ) him the ball.',['toss','to toss','tossing','tosses'],1);
+g('cons','It is easy ( ) Maomao to find poison.',['of','for','to','at'],1);
+g('cons','The hero was too tired ( ) fight.',['to','for','so','that'],0);
+g('cons','Jinshi asked Maomao ( ) careful.',['be','to be','being','are'],1);
+g('wish','If I ( ) a hero, I would save the world.',['am','was','were','be'],2);
+g('wish','I wish I ( ) as tall as Kageyama.',['am','were','will be','have been'],1);
+g('wish','If I had more time, I ( ) play more games.',['will','would','can','am'],1);
+g('wish','I wish I ( ) jump like Hinata.',['can','could','will','would'],1);
+g('wish','If it ( ) sunny, we would practice outside.',['is','were','will be','was being'],1);
+g('wish','I wish Chinatsu ( ) here now.',['is','were','was being','has been'],1);
 
 var SO=[
-['私は毎日テニスをします。','I play tennis every day.'],
-['彼女は英語を勉強しています。','She is studying English.'],
-['昨日、私は映画を見ました。','I saw a movie yesterday.'],
-['あなたは犬を飼っていますか。','Do you have a dog?'],
-['私は明日京都を訪れるつもりです。','I will visit Kyoto tomorrow.'],
-['彼はピアノを弾くことができます。','He can play the piano.'],
-['トムはケンより背が高いです。','Tom is taller than Ken.'],
-['私は医者になりたいです。','I want to be a doctor.'],
-['机の上に本が3冊あります。','There are three books on the desk.'],
-['彼女は昨夜テレビを見ませんでした。','She did not watch TV last night.'],
-['あなたはどこに住んでいますか。','Where do you live?'],
-['私は音楽を聞くのが好きです。','I like listening to music.'],
-['雨が降っていたので、私は家にいました。','I stayed home because it was raining.'],
-['窓を開けてもいいですか。','May I open the window?'],
-['彼は走っています。','He is running.'],
-['私の姉は料理が上手です。','My sister cooks very well.'],
-['私たちは昨日サッカーをしました。','We played soccer yesterday.'],
-['彼女はとても親切です。','She is very kind.'],
-['あなたの誕生日はいつですか。','When is your birthday?'],
-['もし明日晴れたら、公園に行きます。','If it is sunny tomorrow, I will go to the park.'],
-['この本は多くの人に読まれています。','This book is read by many people.'],
-['私はもう宿題を終えました。','I have already finished my homework.'],
-['これは私の姉が作ったケーキです。','This is a cake my sister made.'],
-['彼がどこに住んでいるか知っていますか。','Do you know where he lives?'],
-['英語を勉強することは大切です。','It is important to study English.'],
-['もし時間があれば、あなたを手伝うのに。','If I had time, I would help you.'],
-['私はそこへ行ったことがありません。','I have never been there.'],
-['母は私に部屋をそうじするように言いました。','My mother told me to clean my room.'],
-['あそこで走っている男の子は私の弟です。','The boy running over there is my brother.'],
-['この写真はいつ撮られましたか。','When was this picture taken?']
+['日向は毎日バレーボールをします。','Hinata plays volleyball every day.'],
+['猫猫は薬を作っています。','Maomao is making medicine.'],
+['昨日、私はドラゴンを見ました。','I saw a dragon yesterday.'],
+['あなたは回復薬を持っていますか。','Do you have a potion?'],
+['私は明日ボスをたおすつもりです。','I will beat the boss tomorrow.'],
+['影山はとても上手にトスを上げることができます。','Kageyama can toss very well.'],
+['影山は日向より背が高いです。','Kageyama is taller than Hinata.'],
+['私は勇者になりたいです。','I want to be a hero.'],
+['森にスライムが3匹います。','There are three slimes in the forest.'],
+['千夏は昨夜テレビを見ませんでした。','Chinatsu did not watch TV last night.'],
+['魔王はどこに住んでいますか。','Where does the demon king live?'],
+['私はアニメを見るのが好きです。','I like watching anime.'],
+['雨が降っていたので、大喜は体育館で練習しました。','Taiki practiced in the gym because it was raining.'],
+['この剣を使ってもいいですか。','May I use this sword?'],
+['日向は走っています。','Hinata is running.'],
+['猫猫は薬にとてもくわしいです。','Maomao knows a lot about medicine.'],
+['私たちは昨日バドミントンをしました。','We played badminton yesterday.'],
+['壬氏はとても美しいです。','Jinshi is very beautiful.'],
+['次の試合はいつですか。','When is the next match?'],
+['もし明日晴れたら、私たちは外で練習します。','If it is sunny tomorrow, we will practice outside.'],
+['このマンガは多くの人に読まれています。','This manga is read by many people.'],
+['私はもうこのゲームを終えました。','I have already finished this game.'],
+['これは猫猫が作った薬です。','This is the medicine Maomao made.'],
+['宝箱がどこにあるか知っていますか。','Do you know where the treasure box is?'],
+['毎朝練習することは大切です。','It is important to practice every morning.'],
+['もし時間があれば、もっとゲームをするのに。','If I had time, I would play more games.'],
+['私はドラゴンを見たことがありません。','I have never seen a dragon.'],
+['コーチは私たちにもっと走るように言いました。','The coach told us to run more.'],
+['あそこで走っている女の子は千夏です。','The girl running over there is Chinatsu.'],
+['この剣はいつ作られましたか。','When was this sword made?']
 ];
 
 /* ===== conversation (会話の決まった言い回し) =====
